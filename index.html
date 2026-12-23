@@ -985,7 +985,7 @@ function authView(mode,msg){
   const signup=mode==='signup',reset=mode==='reset';
   abox.innerHTML=`<h2>Pinnacle <i>warehouse</i></h2><p class="sub">${signup?'Create your account. The admin will approve it before you can use the app.':reset?'Enter your email and we will send a link to set a new password.':'Sign in to continue.'}</p>
   <form id="af" novalidate>${signup?'<label class="fld"><span>Your name</span><input name="name" autocomplete="name" required></label>':''}
-  <label class="fld"><span>Email</span><input name="email" type="email" autocomplete="email" required></label>
+  <label class="fld"><span>Work email (@pinnacleinteriors.ae)</span><input name="email" type="email" autocomplete="email" placeholder="name@pinnacleinteriors.ae" required></label>
   ${reset?'':`<label class="fld"><span>Password${signup?' (at least 8 characters)':''}</span><input name="pw" type="password" autocomplete="${signup?'new-password':'current-password'}" required></label>`}
   <div class="err" id="aerr">${esc(msg||'')}</div>
   <div class="dacts" style="justify-content:stretch"><button class="btn pri" type="submit" style="flex:1">${signup?'Create account':reset?'Send link':'Sign in'}</button></div></form>
@@ -996,10 +996,11 @@ function authView(mode,msg){
     const b=f.querySelector('[type=submit]');b.disabled=true;
     try{
       if(!g('email'))throw 'Enter your email.';
+      if(!/@pinnacleinteriors\.ae$/i.test(g('email')))throw 'Only @pinnacleinteriors.ae email addresses can use this app.';
       const redirectTo=location.origin+location.pathname;
       if(reset){const {error}=await sb.auth.resetPasswordForEmail(g('email'),{redirectTo});if(error)throw error.message;err('');abox.querySelector('.sub').textContent='Check your email for the reset link.';b.disabled=false;return}
       if(g('pw').length<(signup?8:1))throw signup?'Use at least 8 characters for the password.':'Enter your password.';
-      if(signup){if(!g('name'))throw 'Enter your name.';const {data,error}=await sb.auth.signUp({email:g('email'),password:g('pw'),options:{data:{name:g('name')},emailRedirectTo:redirectTo}});if(error)throw error.message;if(!data.session){authView('signin','Account created. Open the confirmation email we sent, then sign in here.');return}}
+      if(signup){if(!g('name'))throw 'Enter your name.';const {data,error}=await sb.auth.signUp({email:g('email'),password:g('pw'),options:{data:{name:g('name')},emailRedirectTo:redirectTo}});if(error)throw /pinnacleinteriors/.test(error.message)?'Only @pinnacleinteriors.ae email addresses can register.':error.message;if(!data.session){authView('signin','Account created. Open the confirmation email we sent, then sign in here. The admin must approve your account before you can use the app.');return}}
       else{const {error}=await sb.auth.signInWithPassword({email:g('email'),password:g('pw')});if(error)throw error.message==='Invalid login credentials'?'Wrong email or password.':error.message}
       await start();
     }catch(x){b.disabled=false;err(typeof x==='string'?x:(x&&x.message)||'Something went wrong')}
@@ -1030,6 +1031,7 @@ async function start(){
   if(started)return;
   const {data:{user}}=await sb.auth.getUser();
   if(!user){authView('signin');return}
+  if(!/@pinnacleinteriors\.ae$/i.test(user.email||'')){await sb.auth.signOut();authView('signin','Only @pinnacleinteriors.ae email addresses can use this app.');return}
   const {data:p}=await sb.from('profiles').select('*').eq('id',user.id).maybeSingle();
   profile=p;role=p?p.role:'none';
   if(!['viewer','storekeeper','admin'].includes(role)){pendingView();return}
