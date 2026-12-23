@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Warehouse inventory</title>
 <meta name="theme-color" content="#1b374d">
+<meta name="build" content="20261223140828">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Warehouse">
@@ -1066,6 +1067,26 @@ sb.auth.onAuthStateChange((ev,session)=>{if(ev==='PASSWORD_RECOVERY'){setTimeout
   if(location.hash.includes('access_token'))history.replaceState(null,'',location.pathname+'#home');
 })();
 }
+
+/* ---------- auto-update: pick up a new version without a manual refresh ---------- */
+(()=>{
+  const mine=(document.querySelector('meta[name=build]')||{}).content;
+  let pending=false;
+  const busy=()=>document.querySelector('.ov:not([hidden])')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
+  const apply=()=>{if(busy())return;if(sessionStorage.getItem('wh-reloaded')===pending)return;sessionStorage.setItem('wh-reloaded',pending);location.reload()};
+  async function check(){
+    if(pending){apply();return}
+    try{
+      const t=await fetch(location.pathname,{cache:'reload'}).then(r=>r.text());
+      const m=t.match(/<meta name="build" content="([^"]+)"/);
+      if(m&&m[1]!==mine){pending=m[1];apply()}
+    }catch(e){}
+  }
+  check();
+  setInterval(check,5*60*1000);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check()});
+  window.addEventListener('focus',check);
+})();
 </script>
 </body>
 </html>
