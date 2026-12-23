@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Warehouse inventory</title>
+<meta name="theme-color" content="#111214">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Warehouse">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#fff,#1d1f22);--ink:light-dark(#111214,#eceef0);--mute:light-dark(#5b6068,#9aa0a8);--line:light-dark(#d5d7db,#2d3035);--soft:light-dark(#f4f5f6,#25282c);--acc:#ff4f00;--accink:light-dark(#c23c00,#ff7a3d);--ok:light-dark(#18703f,#4cc38a);--warn:light-dark(#a14a00,#f5a524);--bad:light-dark(#c01f1f,#ff6b6b);--head:#111214}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;padding-bottom:84px}
+button,input,select,textarea{font:inherit;color:inherit}
+header{background:var(--head);color:#f2f3f4}
+.hw{max-width:1240px;margin:0 auto;padding:18px 16px 0}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(22px,4vw,32px);line-height:1.05;margin:0;font-weight:600;letter-spacing:-.01em;flex:1}
+h1 i{font-style:normal;color:var(--acc)}
+.who{background:#2a2c30;border:0;border-radius:999px;padding:8px 14px;min-height:40px;color:#f2f3f4;cursor:pointer;font-size:14px}
+.who b{color:var(--acc);font-weight:600}
+nav{display:flex;gap:2px;margin-top:16px;overflow-x:auto}
+nav a{color:#b9bdc3;text-decoration:none;padding:12px 14px;font-size:15px;font-weight:500;border-bottom:3px solid transparent;white-space:nowrap}
+nav a[aria-current]{color:#fff;border-color:var(--acc)}
+@media(max-width:760px){nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--head);margin:0;padding:0 2px env(safe-area-inset-bottom);justify-content:flex-start;overflow-x:auto;scrollbar-width:none}nav a{flex:1 0 auto;min-width:62px;text-align:center;padding:14px 6px;font-size:13px;border-bottom:0;border-top:3px solid transparent}nav a[aria-current]{border-color:var(--acc)}}
+main{max-width:1240px;margin:0 auto;padding:16px}
+.note{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:14px;color:var(--mute)}
+.note:empty{display:none}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:18px}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{background:var(--card);border-radius:12px;padding:14px 16px;border:1px solid var(--line);text-decoration:none;color:inherit}
+.kpi b{display:block;font-size:clamp(30px,6vw,44px);line-height:1;font-weight:600;font-variant-numeric:tabular-nums}
+.kpi span{font-size:14px;color:var(--mute)}
+.kpi.hot b{color:var(--accink)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+h2{font-size:19px;margin:0 0 8px;font-weight:600;display:flex;align-items:center;gap:8px}
+h2 small{font-weight:400;color:var(--mute);font-size:14px}
+section{margin-bottom:18px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.bar input[type=search],.bar select{min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;font-size:16px}
+.bar input[type=search]{flex:1 1 200px}
+.bar select{flex:0 1 220px}
+.btn{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:8px 14px;cursor:pointer;font-weight:500;font-size:15px;white-space:nowrap}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.sm{min-height:40px;padding:6px 12px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:focus-visible,nav a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.who:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.list{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;padding:12px 14px;border-top:1px solid var(--line);align-items:center}
+.row:first-child{border-top:0}
+.row .nm{font-weight:600;font-size:16px;line-height:1.3}
+.row .mt{font-size:14px;color:var(--mute);line-height:1.35;margin-top:2px}
+.row .q{font-size:24px;font-weight:600;text-align:end;font-variant-numeric:tabular-nums;line-height:1}
+.row .q small{display:block;font-size:13px;font-weight:400;color:var(--mute);margin-top:3px}
+.row .acts{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}
+.low .q{color:var(--bad)}
+.tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:999px;background:var(--soft);border:1px solid var(--line);color:var(--ink);font-weight:500;margin-inline-end:4px}
+.tag.ok{color:var(--ok)}.tag.warn{color:var(--warn)}.tag.bad{color:var(--bad)}.tag.acc{color:var(--accink)}
+.empty{padding:22px 16px;color:var(--mute);font-size:15px}
+.feed .row{grid-template-columns:auto minmax(0,1fr)}
+.feed .d{font-size:13px;color:var(--mute);width:52px;line-height:1.3}
+.sum{font-size:15px;color:var(--mute);margin:-4px 0 10px}
+.sum b{color:var(--ink)}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.ov[hidden]{display:none}
+.dlg{background:var(--card);width:min(560px,100%);max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
+@media(min-width:620px){.ov{align-items:center}.dlg{border-radius:16px}}
+.dlg h3{margin:0 0 4px;font-size:20px;font-weight:600}
+.dlg .sub{color:var(--mute);font-size:14px;margin:0 0 12px}
+.fld{display:block;margin:10px 0}
+.fld span{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
+.fld input,.fld select,.fld textarea{width:100%;min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 12px;font-size:16px}
+.fld textarea{min-height:70px;resize:vertical}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+.dacts{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.err{color:var(--bad);font-size:14px;min-height:1em;margin-top:6px}
+.sug{border:1px solid var(--line);border-radius:10px;margin-top:6px;overflow:hidden;background:var(--card)}
+.sug:empty{display:none}
+.sug p{margin:0;padding:8px 12px;font-size:13px;color:var(--mute);background:var(--soft)}
+.sug div{display:flex;align-items:center;gap:8px;padding:8px 12px;border-top:1px solid var(--line)}
+.sug div span{flex:1;font-size:15px}
+.sug div[data-row],.sug div[data-add]{cursor:pointer}.sug div[data-add]{color:var(--accink)}.sug div[data-row]:hover{background:var(--soft)}.sug div[data-row]:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
+.sug div em{font-style:normal;color:var(--mute);font-size:13px}
+.sug mark{background:none;color:var(--accink);font-weight:600}
+.sug.dup p{color:var(--bad)}
+.dlg.wide{width:min(980px,100%)}
+table.rep{border-collapse:collapse;width:100%;font-size:14px;margin-bottom:6px}
+.rep th,.rep td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:start;white-space:nowrap}
+.rep th{color:var(--mute);font-weight:500;background:var(--soft)}
+.thumb{float:inline-start;margin:0 10px 4px 0;padding:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;width:56px;height:56px;background:var(--soft);cursor:pointer}.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+#auth{position:fixed;inset:0;z-index:70;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
+#auth[hidden]{display:none}
+.abox{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;width:min(420px,100%)}
+.abox h2{font-size:26px;margin:0 0 4px}.abox h2 i{font-style:normal;color:var(--acc)}
+.linkbtn{background:none;border:0;color:var(--accink);padding:8px 0;cursor:pointer;font-size:15px;text-decoration:underline}
+body[data-role=viewer] :is([data-a=newItem],[data-a=in],[data-a=out],[data-a=count],[data-a=newRet],[data-a=retUse],[data-a=newTool],[data-a=tOut],[data-a=tIn],[data-a=tSvc],[data-a=tAsg],[data-a=tMove],[data-a=newDir],[data-a=dirEdit],[data-a=dirDel],[data-a=newProj],[data-a=projEdit],[data-a=newEmp],[data-a=empEdit],[data-a=empAsg],[data-a=empRet],[data-a=tAsgAny],[data-a=cats]){display:none}
+body:not([data-role=admin]) [data-a=dirDel]{display:none}
+.urow select{min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:4px 8px;font-size:15px}
+.menu{display:grid;gap:8px}
+.menu .btn{text-align:start;width:100%}
+.menu .btn.del{color:var(--bad)}
+.hist{font-size:14px;border-top:1px solid var(--line)}
+.hist div{padding:8px 0;border-bottom:1px solid var(--line)}
+.hist em{font-style:normal;color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--head);color:#fff;padding:10px 16px;border-radius:10px;font-size:15px;z-index:60;max-width:90vw}
+.toast[hidden]{display:none}
+@media(min-width:761px){.toast{bottom:24px}}
+.dsec h4{margin:16px 0 6px;font-size:15px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.chips button{min-height:40px;border-radius:999px;border:1px solid var(--line);background:var(--card);padding:6px 14px;cursor:pointer;font-size:14px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header><div class="hw">
+  <div class="top"><h1>Pinnacle <i>warehouse</i></h1><button class="who" id="who" type="button">Working as <b id="whoName">set your name</b></button></div>
+  <nav id="nav">
+    <a href="#home">Home</a><a href="#stock">Stock</a><a href="#returns">Returns</a><a href="#tools">Tools</a><a href="#site">Site buys</a><a href="#projects">Projects</a><a href="#staff">Employees</a><a href="#users" id="navUsers" hidden>Users</a>
+  </nav>
+</div></header>
+<main>
+  <div class="note" id="status">Connecting…</div>
+  <div id="view"></div>
+</main>
+<div id="auth" hidden><div class="abox" id="abox"></div></div>
+<div class="ov" id="ov" hidden><div class="dlg" id="dlg" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" hidden></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
+const fmtN=n=>{n=num(n);return Number.isInteger(n)?String(n):n.toFixed(2).replace(/0+$/,'').replace(/\.$/,'')};
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const parseD=s=>{if(!s)return null;const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s);return m?new Date(+m[1],m[2]-1,+m[3]):new Date(s)};
+const addDays=(s,n)=>{const d=parseD(s);if(!d)return '';d.setDate(d.getDate()+n);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fmtD=s=>{const d=parseD(s);if(!d||isNaN(d))return '';return d.getDate()+' '+MON[d.getMonth()]+(d.getFullYear()!==new Date().getFullYear()?' '+d.getFullYear():'')};
+const fmtT=iso=>{const d=new Date(iso);if(isNaN(d))return '';return d.getDate()+' '+MON[d.getMonth()]+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
+const daysBetween=(a,b)=>Math.round((parseD(b)-parseD(a))/864e5);
+
+const S={projects:[],items:[],returns:[],tools:[],direct:[],moves:[],toollog:[],emps:[]};
+const fresh=new Set();
+let db=null,dl=null,assets=null,view='',canWrite=true;
+const st={q:{},stockCat:'',retProj:'',retStatus:'available',toolStatus:'',siteProj:'',projStatus:'active'};
+let me='';try{me=localStorage.getItem('wh-name')||''}catch(e){}
+const showMe=()=>{$('#whoName').textContent=me||'set your name'};showMe();
+
+const proj=id=>S.projects.find(p=>p.id===id);
+const pName=id=>{const p=proj(id);return p?(p.code?p.code+' · ':'')+p.name:(id?'Unknown project':'')};
+const activeProjects=()=>S.projects.filter(p=>p.status!=='closed').sort((a,b)=>String(a.code||a.name).localeCompare(String(b.code||b.name)));
+const projOpts=(all)=>(all?S.projects:activeProjects()).map(p=>[p.id,(p.code?p.code+' · ':'')+p.name]);
+
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2600)}
+function setStatus(m){$('#status').textContent=m||''}
+
+/* ---------- dialogs ---------- */
+const ov=$('#ov'),dlg=$('#dlg');
+function close(){ov.hidden=true;dlg.innerHTML='';dlg.classList.remove('wide')}
+ov.addEventListener('click',e=>{if(e.target===ov)close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden)close()});
+function open(html){dlg.innerHTML=html;ov.hidden=false;const f=dlg.querySelector('input:not([type=hidden]),select,textarea,button');if(f&&matchMedia('(min-width:620px)').matches)f.focus()}
+
+function field(f){
+  const v=f.val??'';const id='f_'+f.k;
+  let inp;
+  if(f.type==='select')inp=`<select id="${id}" name="${f.k}"${f.req?' required':''}>${f.blank!==false?`<option value="">${esc(f.blank||'Choose…')}</option>`:''}${(f.opts||[]).map(o=>{const [ov_,ol]=Array.isArray(o)?o:[o,o];return `<option value="${esc(ov_)}"${String(ov_)===String(v)?' selected':''}>${esc(ol)}</option>`}).join('')}</select>`;
+  else if(f.type==='textarea')inp=`<textarea id="${id}" name="${f.k}">${esc(v)}</textarea>`;
+  else inp=`<input id="${id}" name="${f.k}" type="${f.type||'text'}" value="${esc(v)}"${f.req?' required':''}${f.type==='number'?' inputmode="decimal" step="any" min="'+(f.min??0)+'"':''}${f.list?' list="'+f.list+'"':''}${f.type==='file'?' accept="'+(f.accept||'')+'" multiple':''}${f.ph?' placeholder="'+esc(f.ph)+'"':''}>`;
+  return `<label class="fld"${f.half?' data-half':''}><span>${esc(f.label)}${f.req?'':' (optional)'}</span>${inp}</label>`;
+}
+function form(title,sub,fields,onSave,saveLabel,after){
+  const bi=fields.findIndex(f=>f.k==='by');
+  if(bi>=0&&!fields.some(f=>f.k==='date'||f.k==='odate')){fields=fields.slice();fields.splice(bi+1,0,{k:'odate',label:'Date',type:'date',req:true,half:true,val:today()})}
+  let body='',buf=[];
+  const flush=()=>{if(buf.length){body+=`<div class="two">${buf.join('')}</div>`;buf=[]}};
+  for(const f of fields){if(f.half){buf.push(field(f));if(buf.length===2)flush()}else{flush();body+=field(f)}}
+  flush();
+  const dls=`<datalist id="dl_unit">${['pcs','roll','sheet','box','pack','bag','can','gallon','drum','pail','pair','kg','ltr','m','sqm','set'].map(u=>`<option value="${u}">`).join('')}</datalist><datalist id="dl_cat">${[...new Set(S.items.map(i=>i.category).concat(S.returns.map(r=>r.category)).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('')}</datalist>`;
+  open(`<form id="frm" novalidate><h3>${esc(title)}</h3>${sub?`<p class="sub">${sub}</p>`:''}${body}${dls}<div class="err" id="ferr"></div><div class="dacts"><button type="button" class="btn" data-close>Cancel</button><button class="btn pri" type="submit">${esc(saveLabel||'Save')}</button></div></form>`);
+  const frm=$('#frm');
+  frm.querySelector('[data-close]').onclick=close;
+  if(after)after(frm);
+  frm.onsubmit=async e=>{
+    e.preventDefault();
+    const v={};for(const f of fields){const el=frm.querySelector('[name="'+f.k+'"]');v[f.k]=el?String(el.value).trim():''}
+    for(const f of fields){if(f.req&&!v[f.k]){$('#ferr').textContent='Please fill in '+f.label.toLowerCase()+'.';return}if(f.type==='number'&&v[f.k]!==''&&num(v[f.k])<(f.min??0)){$('#ferr').textContent=f.label+' looks wrong.';return}}
+    const b=frm.querySelector('[type=submit]');b.disabled=true;
+    if(v.odate&&v.odate>today()){b.disabled=false;$('#ferr').textContent='The date cannot be in the future.';return}
+    curDate=v.odate||'';
+    try{const r=await onSave(v);curDate='';if(r===false){b.disabled=false;return}close();toast('Saved')}
+    catch(err){curDate='';b.disabled=false;$('#ferr').textContent=errMsg(err)}
+  };
+}
+function errMsg(e){
+  if(typeof e==='string')return e;
+  if(e&&(e.code==='invalid_argument'||e.code==='42501'||/row-level security|permission/i.test(e.message||'')))return 'Not saved: your role does not allow this. Ask the admin to change your role under Users.';
+  if(e&&e.code==='quota_exceeded')return 'Not saved: the database is full. Delete old records first.';
+  return 'Not saved: '+((e&&(e.message||e.code))||'unknown error')+'. Check your connection and try again.';
+}
+function menu(title,sub,items){
+  if(role==='viewer')items=items.filter(it=>/^History/.test(it.label));
+  else if(role!=='admin')items=items.filter(it=>!it.del);
+  open(`<h3>${esc(title)}</h3>${sub?`<p class="sub">${sub}</p>`:''}<div class="menu">${items.map((it,i)=>`<button class="btn${it.del?' del':''}" data-i="${i}" type="button">${esc(it.label)}</button>`).join('')}<button class="btn" data-close type="button">Close</button></div>`);
+  dlg.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>items[+b.dataset.i].fn());
+  dlg.querySelector('[data-close]').onclick=close;
+}
+function confirmDel(what,fn){
+  open(`<h3>Delete ${esc(what)}?</h3><p class="sub">This removes it for everyone. Its history entries stay.</p><div class="err" id="ferr"></div><div class="dacts"><button class="btn" data-close type="button">Cancel</button><button class="btn pri" id="yes" type="button">Delete</button></div>`);
+  dlg.querySelector('[data-close]').onclick=close;
+  $('#yes').onclick=async()=>{try{await fn();close();toast('Deleted')}catch(e){$('#ferr').textContent=errMsg(e)}};
+}
+function info(title,html){
+  open(`<h3>${esc(title)}</h3>${html}<div class="dacts"><button class="btn" data-close type="button">Close</button></div>`);
+  dlg.querySelector('[data-close]').onclick=close;
+}
+const needDb=()=>{if(!db)throw 'The database is not connected yet. Wait a moment and try again.'};
+const byField={k:'by',label:'Done by',half:true};
+const withBy=f=>Object.assign({},byField,{val:me},f||{});
+function rememberBy(v){if(v&&v!==me){me=v;try{localStorage.setItem('wh-name',me)}catch(e){}showMe()}}
+
+/* ---------- writes ---------- */
+const now=()=>new Date().toISOString();
+let curDate='';
+const opDate=()=>curDate||today();
+const opAt=()=>{if(!curDate||curDate===today())return now();const d=parseD(curDate),n=new Date();d.setHours(n.getHours(),n.getMinutes(),n.getSeconds());return d.toISOString()};
+async function logMove(m){await db.collection('moves').add(Object.assign({at:opAt()},m))}
+async function logTool(m){await db.collection('toollog').add(Object.assign({at:opAt()},m))}
+
+/* ---------- stock ---------- */
+const CATS=['Safety','Cleaning','Painting','Wall finishes','Flooring','Sanitaryware','Plumbing','Electrical','Networking','Ceiling','Furniture'];
+let catDoc=null,catReady=false;
+const getCats=()=>(catDoc&&Array.isArray(catDoc.list))?catDoc.list.slice():CATS.slice();
+async function saveCats(list){
+  if(!catReady)throw 'Categories are still loading. Try again in a moment.';
+  await db.doc('settings/categories').set({list});
+}
+async function addCat(name){
+  name=name.trim();if(!name)throw 'Type the category name.';
+  const list=getCats();const ex=list.find(c=>c.toLowerCase()===name.toLowerCase());
+  if(ex)return ex;
+  list.push(name);await saveCats(list);return name;
+}
+function catManager(){
+  const list=getCats();
+  open(`<h3>Stock categories</h3><p class="sub">These show in the category dropdown on every item.</p><div class="hist">${list.map((c,i)=>{const n=S.items.filter(x=>x.category===c).length;return `<div style="display:flex;align-items:center;gap:8px"><span style="flex:1"><b>${esc(c)}</b> <em>${n} item${n===1?'':'s'}</em></span><button class="btn sm" data-up="${i}" type="button"${i?'':' disabled'}>Move up</button><button class="btn sm" data-rm="${i}" type="button"${n?' disabled title="Move its items to another category first"':''}>Remove</button></div>`}).join('')}</div>
+  <form id="catf" novalidate><label class="fld"><span>New category</span><input id="catin" placeholder="e.g. Carpentry"></label><div class="err" id="ferr"></div><div class="dacts"><button class="btn" data-close type="button">Close</button><button class="btn pri" type="submit">Add category</button></div></form>`);
+  dlg.querySelector('[data-close]').onclick=close;
+  const err=m=>$('#ferr').textContent=m;
+  $('#catf').onsubmit=async e=>{e.preventDefault();try{needDb();const v=$('#catin').value.trim();if(!v)return err('Type the category name.');if(list.some(c=>c.toLowerCase()===v.toLowerCase()))return err('That category already exists.');await addCat(v);toast('Category added');catManager()}catch(x){err(errMsg(x))}};
+  dlg.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{try{needDb();const l=getCats();l.splice(+b.dataset.rm,1);await saveCats(l);catManager()}catch(x){err(errMsg(x))}});
+  dlg.querySelectorAll('[data-up]').forEach(b=>b.onclick=async()=>{try{needDb();const l=getCats(),i=+b.dataset.up;[l[i-1],l[i]]=[l[i],l[i-1]];await saveCats(l);catManager()}catch(x){err(errMsg(x))}});
+}
+function itemForm(it){
+  const base=getCats();
+  const cats=[...base,...[...new Set(S.items.map(i=>i.category).filter(c=>c&&!base.includes(c)))].sort()];
+  if(it&&it.category&&!cats.includes(it.category))cats.push(it.category);
+  form(it?'Edit item':'New stock item',it?'':'Start typing the name. Items already in the list show below, so you can pick the right one instead of adding a duplicate.',[
+    {k:'name',label:'Item name',req:true,val:it&&it.name,ph:'e.g. PP sheet 1000g'},
+    {k:'category',label:'Category',type:'select',req:true,half:true,opts:[...cats,['__new','+ Add new category']],val:(it&&it.category)||'',blank:'Choose category'},
+    {k:'catNew',label:'New category name',ph:'Type the new category'},
+    {k:'unit',label:'Unit',req:true,half:true,val:(it&&it.unit)||'pcs',list:'dl_unit'},
+    {k:'min',label:'Alert when at or below',type:'number',half:true,val:it?it.min:''},
+    {k:'loc',label:'Rack / location',half:true,val:it&&it.loc},
+    ...(it?[]:[{k:'qty',label:'Opening stock',type:'number',half:true,val:''}])
+  ],async v=>{
+    needDb();
+    let cat=v.category;
+    if(cat==='__new'){if(!v.catNew)throw 'Type the new category name.';const ex=cats.find(c=>c.toLowerCase()===v.catNew.toLowerCase());cat=ex||await addCat(v.catNew)}
+    const dup=S.items.find(i=>i.id!==(it&&it.id)&&i.name.trim().toLowerCase()===v.name.toLowerCase());
+    if(dup)throw `"${dup.name}" is already in the list. Use Count or Stock in on that item instead.`;
+    const d={name:v.name,category:cat,unit:v.unit,min:num(v.min),loc:v.loc};
+    if(it){await db.doc('items/'+it.id).update(d)}
+    else{d.qty=num(v.qty);d.counted=v.qty!=='';d.created=now();const r=await db.collection('items').add(d);if(v.qty!=='')await logMove({type:'count',itemId:r.id,item:d.name,qty:d.qty,unit:d.unit,by:me,note:'Opening stock'})}
+  },null,frm=>{
+    const cs=frm.querySelector('[name=category]'),cn=frm.querySelector('[name=catNew]'),cl=cn.closest('.fld');
+    const showNew=()=>{const on=cs.value==='__new';cl.style.display=on?'block':'none';if(on)cn.focus()};
+    cs.onchange=showNew;cl.style.display='none';
+    const nm=frm.querySelector('[name=name]'),box=document.createElement('div');box.className='sug';nm.after(box);
+    const words=q=>q.toLowerCase().split(/\s+/).filter(Boolean);
+    const hl=(name,ws)=>{let h=esc(name);for(const w of ws){const e=esc(w).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');h=h.replace(new RegExp('('+e+')','ig'),'<mark>$1</mark>')}return h};
+    const upd=()=>{
+      const q=nm.value.trim(),ws=words(q);
+      if(!ws.length){box.innerHTML='';box.classList.remove('dup');return}
+      const hits=S.items.filter(i=>i.id!==(it&&it.id)&&ws.every(w=>(i.name+' '+(i.category||'')).toLowerCase().includes(w))).sort((a,b)=>a.name.localeCompare(b.name)).slice(0,8);
+      const exact=hits.some(i=>i.name.trim().toLowerCase()===q.toLowerCase());
+      box.classList.toggle('dup',exact);
+      box.innerHTML=hits.length?`<p>${exact?'This item already exists. Tap it to add stock.':'Already in the list. Tap an item to add stock to it.'}</p>`+hits.map(i=>`<div${it?'':` data-row="${esc(i.id)}" tabindex="0" role="button" title="Add stock to this item"`}><span>${hl(i.name,ws)} <em>${esc(i.category||'')} · ${i.counted?esc(fmtN(i.qty))+' '+esc(i.unit||''):'not counted'}</em></span>${it?'':`<button type="button" class="btn sm" data-sc="${esc(i.id)}">Count</button><button type="button" class="btn sm pri" data-si="${esc(i.id)}">Add stock</button>`}</div>`).join(''):'';
+    };
+    nm.addEventListener('input',upd);upd();
+    const pick=e=>{const b=e.target.closest('button'),r=e.target.closest('[data-row]');if(b){const i=find('items',b.dataset.sc||b.dataset.si);if(i)stockMove(i,b.dataset.sc?'count':'in');return}if(r){const i=find('items',r.dataset.row);if(i)stockMove(i,'in')}};
+    box.addEventListener('click',pick);
+    box.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-row]')){e.preventDefault();pick(e)}});
+  });
+}
+function stockMove(it,type){
+  const cur=num(it.qty);
+  const f=type==='in'?[
+    {k:'qty',label:'Quantity received ('+(it.unit||'')+')',type:'number',req:true,half:true},
+    withBy(),
+    {k:'note',label:'Supplier / delivery note ref'}
+  ]:type==='out'?[
+    {k:'qty',label:'Quantity issued ('+(it.unit||'')+')',type:'number',req:true,half:true},
+    {k:'project',label:'For project / site',type:'select',req:true,opts:projOpts(),half:true},
+    {k:'taker',label:'Taken by',half:true},
+    withBy(),
+    {k:'note',label:'Note'}
+  ]:[
+    {k:'qty',label:'Quantity on shelf ('+(it.unit||'')+')',type:'number',req:true,half:true},
+    withBy(),
+    ...(it.counted?[{k:'reason',label:'Reason for difference',type:'select',opts:REASONS,blank:'No difference'}]:[]),
+    {k:'note',label:'Note'}
+  ];
+  const title=type==='in'?'Stock in':type==='out'?'Issue to site':'Stock count';
+  const sub=type==='count'?(it.counted?`<b>${esc(it.name)}</b> · the app expects <b>${esc(fmtN(cur))} ${esc(it.unit||'')}</b>. Count what is physically on the shelf. Any shortage or excess is recorded with a reason.<br><span id="diff"></span>`:`<b>${esc(it.name)}</b> · first count. Enter what is on the shelf now; this becomes the opening stock.`):`<b>${esc(it.name)}</b> · now ${esc(fmtN(cur))} ${esc(it.unit||'')}`;
+  form(title,sub,f,async v=>{
+    needDb();rememberBy(v.by);
+    const q=num(v.qty);if(type!=='count'&&q<=0)throw 'Enter a quantity above zero.';
+    if(type==='out'&&q>cur&&it.counted)throw `Only ${fmtN(cur)} ${it.unit||''} in stock. Do a stock count first if the number is wrong.`;
+    const nq=type==='in'?cur+q:type==='out'?cur-q:q;
+    const m={type,itemId:it.id,item:it.name,qty:type==='count'?nq:q,unit:it.unit,project:v.project||'',taker:v.taker||'',by:v.by,note:v.note};
+    if(type==='count'){
+      if(!it.counted)m.note=m.note||'Opening stock';
+      else{const diff=q-cur;m.expected=cur;m.diff=diff;
+        if(diff!==0&&!v.reason)throw `Counted ${fmtN(q)} but the app expects ${fmtN(cur)} (${diff<0?'short '+fmtN(-diff):'excess '+fmtN(diff)}). Choose a reason for the difference.`;
+        if(diff===0&&v.reason)throw 'The count matches the app, so leave the reason as "No difference".';
+        m.reason=diff?v.reason:'';
+        if(diff&&v.reason==='Other'&&!v.note)throw 'Add a note explaining the difference.';}
+    }
+    await db.doc('items/'+it.id).update({qty:nq,counted:true,lastMove:now()});
+    await logMove(m);
+  },type==='in'?'Add to stock':type==='out'?'Issue':'Save count',type==='count'&&it.counted?frm=>{
+    const qi=frm.querySelector('[name=qty]'),d=$('#diff');
+    qi.addEventListener('input',()=>{if(qi.value===''){d.innerHTML='';return}const diff=num(qi.value)-cur;d.innerHTML=diff===0?'<span class="tag ok">Matches the app</span>':`<span class="tag ${diff<0?'bad':'warn'}">${diff<0?'Short '+esc(fmtN(-diff)):'Excess '+esc(fmtN(diff))} ${esc(it.unit||'')}</span>`});
+  }:null);
+}
+function itemHistory(it){
+  const m=S.moves.filter(x=>x.itemId===it.id);
+  info(it.name,`<p class="sub">Now ${esc(fmtN(it.qty))} ${esc(it.unit||'')}${it.loc?' · '+esc(it.loc):''}</p><div class="hist">${m.length?m.map(moveLine).join(''):'<div><em>No movements yet.</em></div>'}</div>`);
+}
+const REASONS=['Missing / not found','Damaged / expired','Issued without entry','Received without entry','Counting error earlier','Other'];
+const MV={in:'In',out:'Issued',count:'Counted at','ret-in':'Returned from site','ret-out':'Issued from returns',direct:'Delivered to site'};
+function moveLine(x){
+  const sign=x.type==='in'||x.type==='ret-in'?'+':x.type==='out'||x.type==='ret-out'?'−':'';
+  const dv=x.type==='count'&&x.diff?` <span class="tag ${x.diff<0?'bad':'warn'}">${x.diff<0?'short '+esc(fmtN(-x.diff)):'excess '+esc(fmtN(x.diff))}</span> <em>expected ${esc(fmtN(x.expected))}${x.reason?' · '+esc(x.reason):''}</em>`:'';
+  return `<div><b>${esc(MV[x.type]||x.type)} ${sign}${esc(fmtN(x.qty))} ${esc(x.unit||'')}</b>${dv}${x.project?' · '+esc(pName(x.project)):''}<br><em>${esc(fmtT(x.at))}${x.by?' · '+esc(x.by):''}${x.taker?' · taken by '+esc(x.taker):''}${x.note?' · '+esc(x.note):''}</em></div>`;
+}
+const retQty=i=>S.returns.filter(r=>(r.status||'available')==='available'&&(r.itemId===i.id||String(r.name).trim().toLowerCase()===String(i.name).trim().toLowerCase())).reduce((a,r)=>a+num(r.qty),0);
+const isLow=i=>i.counted&&num(i.min)>0&&num(i.qty)<=num(i.min);
+
+/* ---------- returns ---------- */
+const COND=['Good','Usable','Damaged'];
+function catOpts(cur){const base=getCats();const c=[...base,...[...new Set(S.items.map(i=>i.category).concat(S.returns.map(r=>r.category)).filter(x=>x&&!base.includes(x)))].sort()];if(cur&&!c.includes(cur))c.push(cur);return [...c,['__new','+ Add new category']]}
+function catHook(frm){
+  const cs=frm.querySelector('[name=category]'),cn=frm.querySelector('[name=catNew]');if(!cs||!cn)return;const cl=cn.closest('.fld');
+  const sync=()=>{const on=cs.value==='__new';cl.style.display=on?'block':'none';if(on&&document.activeElement===cs)cn.focus()};
+  cs.addEventListener('change',sync);sync();
+}
+async function readCat(v){if(v.category!=='__new')return v.category;if(!v.catNew)throw 'Type the new category name.';return await addCat(v.catNew)}
+function returnForm(r){
+  form(r?'Edit returned item':'Material returned from site','Start typing the material. Matching stock items show below; tap one to fill the name, category and unit.',[
+    {k:'name',label:'Material',req:true,val:r&&r.name,ph:'e.g. Gypsum board'},
+    {k:'project',label:'Returned from project',type:'select',req:true,opts:projOpts(true),val:r&&r.project},
+    {k:'category',label:'Category',type:'select',req:true,half:true,opts:catOpts(r&&r.category),val:(r&&r.category)||'',blank:'Choose category'},
+    {k:'catNew',label:'New category name',ph:'Type the new category'},
+    {k:'qty',label:'Quantity',type:'number',req:true,half:true,val:r?fmtN(r.qty):''},
+    {k:'unit',label:'Unit',req:true,half:true,val:(r&&r.unit)||'pcs',list:'dl_unit'},
+    {k:'cond',label:'Condition',type:'select',half:true,opts:COND,val:(r&&r.cond)||'Good',blank:false},
+    {k:'loc',label:'Rack / location',half:true,val:r&&r.loc},
+    {k:'keep',label:'Keep for',type:'select',half:true,opts:[['snag','Snag work on this project'],['any','Any project']],val:(r&&r.keep)||'snag',blank:false},
+    ...(r?[]:[withBy()]),
+    {k:'photo',label:'Photo of item'+(r&&r.photo?' (one attached, choose to replace)':''),type:'file',accept:'image/*'},
+    {k:'note',label:'Note (size, colour, finish…)',type:'textarea',val:r&&r.note}
+  ],async v=>{
+    needDb();
+    const cat=await readCat(v);
+    const pf=document.querySelector('#frm [name=photo]');const file=pf&&pf.files&&pf.files[0];
+    let photo=(r&&r.photo)||'';
+    if(file){
+      if(!assets)throw 'Adding photos is not available for your access level. Save without a photo, or ask the owner for Contributor access.';
+      const type=/^image\/(png|jpeg|gif|webp)$/.test(file.type)?file.type:(/\.png$/i.test(file.name)?'image/png':'image/jpeg');
+      try{photo=(await assets.upload(file,{type})).id}catch(e){throw 'Photo upload failed: '+(e&&(e.message||e.code)||'error')}
+    }
+    const linked=S.items.find(i=>i.name.trim().toLowerCase()===v.name.toLowerCase());
+    const d={name:v.name,photo,itemId:linked?linked.id:'',project:v.project,qty:num(v.qty),unit:v.unit,category:cat,cond:v.cond,loc:v.loc,keep:v.keep,note:v.note};
+    if(num(v.qty)<=0)throw 'Enter a quantity above zero.';
+    if(r){d.status=d.qty>0?'available':'used';await db.doc('returns/'+r.id).update(d)}
+    else{rememberBy(v.by);d.status='available';d.date=opDate();d.by=v.by;d.created=now();const ref=await db.collection('returns').add(d);await logMove({type:'ret-in',retId:ref.id,itemId:d.itemId,item:d.name,category:cat,qty:d.qty,unit:d.unit,project:d.project,by:v.by,note:d.cond})}
+  },null,frm=>{
+    catHook(frm);
+    if(!assets){const f=frm.querySelector('[name=photo]');if(f){f.disabled=true;f.closest('.fld').querySelector('span').textContent='Photo of item: not available for your access level'}}
+    const nm=frm.querySelector('[name=name]'),box=document.createElement('div');box.className='sug';nm.after(box);
+    const pool=()=>{const seen=new Set(),out=[];for(const i of S.items){seen.add(i.name.trim().toLowerCase());out.push({name:i.name,category:i.category,unit:i.unit,src:'Stock item'})}for(const x of S.returns){const k=String(x.name).trim().toLowerCase();if(!seen.has(k)){seen.add(k);out.push({name:x.name,category:x.category,unit:x.unit,src:'Earlier return'})}}return out};
+    let hits=[];
+    const upd=()=>{
+      const ws=nm.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      if(!ws.length||document.activeElement!==nm){box.innerHTML='';return}
+      hits=pool().filter(i=>ws.every(w=>(i.name+' '+(i.category||'')).toLowerCase().includes(w))).sort((a,b)=>a.name.localeCompare(b.name)).slice(0,8);
+      if(hits.length===1&&hits[0].name.toLowerCase()===nm.value.trim().toLowerCase()){box.innerHTML='';return}
+      box.innerHTML=hits.length?'<p>Tap to choose</p>'+hits.map((i,n)=>`<div data-row="${n}" tabindex="0" role="button"><span>${esc(i.name)} <em>${esc(i.category||'')} · ${esc(i.unit||'')} · ${esc(i.src)}</em></span></div>`).join(''):'';
+    };
+    const pick=n=>{const i=hits[n];if(!i)return;nm.value=i.name;
+      const cs=frm.querySelector('[name=category]');if(i.category){if(![...cs.options].some(o=>o.value===i.category)){const o=document.createElement('option');o.value=o.textContent=i.category;cs.insertBefore(o,cs.lastElementChild)}cs.value=i.category;cs.dispatchEvent(new Event('change'))}
+      if(i.unit)frm.querySelector('[name=unit]').value=i.unit;box.innerHTML='';frm.querySelector('[name=qty]').focus()};
+    nm.addEventListener('input',upd);nm.addEventListener('focus',upd);
+    box.addEventListener('mousedown',e=>e.preventDefault());
+    box.addEventListener('click',e=>{const r_=e.target.closest('[data-row]');if(r_)pick(+r_.dataset.row)});
+    box.addEventListener('keydown',e=>{const r_=e.target.closest('[data-row]');if(r_&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(+r_.dataset.row)}});
+    nm.addEventListener('blur',()=>setTimeout(()=>{if(!box.contains(document.activeElement))box.innerHTML=''},150));
+  });
+}
+function returnIssue(r){
+  form('Use returned material',`<b>${esc(r.name)}</b> · ${esc(fmtN(r.qty))} ${esc(r.unit||'')} from ${esc(pName(r.project))}`,[
+    {k:'qty',label:'Quantity to take',type:'number',req:true,half:true,val:fmtN(r.qty)},
+    {k:'project',label:'Used on project',type:'select',req:true,half:true,opts:projOpts(true),val:r.project},
+    {k:'purpose',label:'Purpose',type:'select',half:true,opts:['Snag work','Reuse','Other'],val:r.keep==='snag'?'Snag work':'Reuse',blank:false},
+    withBy(),
+    {k:'taker',label:'Taken by'},
+    {k:'note',label:'Note'}
+  ],async v=>{
+    needDb();rememberBy(v.by);
+    const q=num(v.qty),cur=num(r.qty);
+    if(q<=0)throw 'Enter a quantity above zero.';
+    if(q>cur)throw `Only ${fmtN(cur)} ${r.unit||''} left.`;
+    const left=cur-q;
+    await db.doc('returns/'+r.id).update({qty:left,status:left>0?'available':'used',lastMove:now()});
+    await logMove({type:'ret-out',retId:r.id,item:r.name,qty:q,unit:r.unit,project:v.project,from:r.project,taker:v.taker,by:v.by,note:[v.purpose,v.note].filter(Boolean).join(' · ')});
+  },'Take out');
+}
+function returnHistory(r){
+  const m=S.moves.filter(x=>x.retId===r.id);
+  info(r.name,`<p class="sub">From ${esc(pName(r.project))} · returned ${esc(fmtD(r.date))}${r.by?' by '+esc(r.by):''}</p>${r.note?`<p>${esc(r.note)}</p>`:''}<div class="hist">${m.length?m.map(moveLine).join(''):'<div><em>No movements yet.</em></div>'}</div>`);
+}
+
+/* ---------- tools ---------- */
+const TKIND=['Hilti machine','Power tool','Ladder','Hand tool','Access equipment','Other'];
+function toolDue(t){
+  if(!num(t.svcDays))return null;
+  const base=t.lastSvc||t.since||today();
+  const next=addDays(base,num(t.svcDays));
+  return {next,days:daysBetween(today(),next)};
+}
+function toolForm(t){
+  form(t?'Edit tool':'New tool or equipment','',[
+    {k:'name',label:'Name',req:true,val:t&&t.name,ph:'e.g. Hilti TE 30 rotary hammer'},
+    {k:'kind',label:'Type',type:'select',half:true,opts:TKIND,val:(t&&t.kind)||'Power tool',blank:false},
+    {k:'tag',label:'Tag / asset no.',half:true,val:t&&t.tag},
+    {k:'serial',label:'Serial no.',half:true,val:t&&t.serial},
+    {k:'svcDays',label:'Service every (days)',type:'number',half:true,val:t?t.svcDays:90},
+    {k:'lastSvc',label:'Last service / inspection',type:'date',half:true,val:t&&t.lastSvc},
+    {k:'note',label:'Note',type:'textarea',val:t&&t.note}
+  ],async v=>{
+    needDb();
+    const d={name:v.name,kind:v.kind,tag:v.tag,serial:v.serial,svcDays:num(v.svcDays),lastSvc:v.lastSvc,note:v.note};
+    if(t)await db.doc('tools/'+t.id).update(d);
+    else{d.status='store';d.project='';d.holder='';d.since=today();d.created=now();await db.collection('tools').add(d)}
+  });
+}
+function personFields(val,opt){
+  const emps=activeEmps();
+  const match_=emps.find(e=>e.name===val);
+  return [
+    {k:'emp',label:opt&&opt.label||'Responsible person',type:'select',req:!(opt&&opt.optional),half:true,opts:[...emps.map(e=>[e.id,e.name+(e.trade?' · '+e.trade:'')]),['__other','Someone else (type name)']],val:match_?match_.id:(val?'__other':''),blank:'Choose person'},
+    {k:'other',label:'Name of responsible person',half:true,val:match_?'':(val||'')}
+  ];
+}
+function personHook(frm){
+  const sel=frm.querySelector('[name=emp]'),o=frm.querySelector('[name=other]'),fl=o.closest('.fld');
+  const sync=()=>{const on=sel.value==='__other';fl.style.display=on?'block':'none';if(on&&document.activeElement===sel)o.focus()};
+  sel.addEventListener('change',sync);sync();
+  const pj=frm.querySelector('[name=project]');
+  if(pj&&pj.tagName==='SELECT')pj.addEventListener('change',()=>{
+    const p=proj(pj.value);if(!p||!p.pm)return;
+    const e=(p.pmEmp&&activeEmps().find(x=>x.id===p.pmEmp))||activeEmps().find(x=>x.name.trim().toLowerCase()===String(p.pm).trim().toLowerCase());
+    if(e){sel.value=e.id;o.value=''}else{sel.value='__other';o.value=p.pm}
+    sync();toast('Responsible person filled from project: '+p.pm);
+  });
+}
+function readPerson(v){
+  if(v.emp==='__other'){if(!v.other)throw 'Type the name of the responsible person.';return {emp:'',holder:v.other}}
+  if(!v.emp)return {emp:'',holder:''};
+  return {emp:v.emp,holder:empName(v.emp)};
+}
+function toolOut(t){
+  form('Send to site',`<b>${esc(t.name)}</b>${t.tag?' · '+esc(t.tag):''}`,[
+    {k:'project',label:'Project / site',type:'select',req:true,opts:projOpts()},
+    ...personFields(''),
+    {k:'due',label:'Expected return date',type:'date',half:true},
+    withBy(),
+    {k:'note',label:'Note (accessories, bits, battery…)'}
+  ],async v=>{
+    needDb();rememberBy(v.by);
+    const p=readPerson(v);
+    await db.doc('tools/'+t.id).update({status:'site',project:v.project,holder:p.holder,emp:p.emp,due:v.due||'',since:opDate()});
+    await logTool({toolId:t.id,tool:t.name,type:'out',project:v.project,person:p.holder,emp:p.emp,by:v.by,note:[v.due?'Return by '+fmtD(v.due):'',v.note].filter(Boolean).join(' · ')});
+  },'Send to site',personHook);
+}
+function toolMove(t){
+  form('Move to another site',`<b>${esc(t.name)}</b> · now at ${esc(pName(t.project))} with ${esc(t.holder||'—')}`,[
+    {k:'project',label:'New project / site',type:'select',req:true,opts:projOpts().filter(([id])=>id!==t.project)},
+    ...personFields(t.holder),
+    {k:'due',label:'Expected return date',type:'date',half:true,val:t.due||''},
+    withBy(),
+    {k:'note',label:'Note'}
+  ],async v=>{
+    needDb();rememberBy(v.by);
+    const p=readPerson(v);
+    await db.doc('tools/'+t.id).update({status:'site',project:v.project,holder:p.holder,emp:p.emp,due:v.due||'',since:opDate()});
+    await logTool({toolId:t.id,tool:t.name,type:'move',from:t.project,project:v.project,person:p.holder,emp:p.emp,by:v.by,note:v.note});
+  },'Move',personHook);
+}
+function toolIn(t){
+  form('Return to warehouse',`<b>${esc(t.name)}</b> · ${t.project?'at '+esc(pName(t.project))+' ':''}with ${esc(t.holder||'—')}`,[
+    {k:'cond',label:'Condition',type:'select',half:true,opts:[['ok','Working'],['repair','Needs repair']],val:'ok',blank:false},
+    withBy(),
+    {k:'note',label:'Note (missing parts, damage…)'}
+  ],async v=>{
+    needDb();rememberBy(v.by);
+    await db.doc('tools/'+t.id).update({status:v.cond==='repair'?'repair':'store',project:'',holder:'',emp:'',due:'',since:opDate()});
+    await logTool({toolId:t.id,tool:t.name,type:'in',project:t.project,person:t.holder,emp:t.emp||'',by:v.by,note:(v.cond==='repair'?'Needs repair. ':'')+v.note});
+  },'Check in');
+}
+function toolService(t){
+  form('Log service or repair',`<b>${esc(t.name)}</b>`,[
+    {k:'kind',label:'Type',type:'select',half:true,opts:['Service','Repair','Inspection','Calibration'],val:t.status==='repair'?'Repair':(t.kind==='Ladder'?'Inspection':'Service'),blank:false},
+    {k:'date',label:'Date',type:'date',req:true,half:true,val:today()},
+    {k:'vendor',label:'Done by / service centre',half:true},
+    {k:'cost',label:'Cost (AED)',type:'number',half:true},
+    {k:'after',label:'Tool status after',type:'select',opts:[['store','Back in store, working'],['repair','Still under repair'],['retired','Retired / scrapped']],val:'store',blank:false},
+    {k:'note',label:'Work done',type:'textarea'}
+  ],async v=>{
+    needDb();
+    const d={status:v.after};
+    if(v.after!=='repair')d.lastSvc=v.date;
+    if(t.status==='site'||t.status==='person'){d.project='';d.holder='';d.emp=''}
+    await db.doc('tools/'+t.id).update(d);
+    await logTool({toolId:t.id,tool:t.name,type:'service',svc:v.kind,date:v.date,vendor:v.vendor,cost:num(v.cost),by:me,note:v.note});
+  });
+}
+function toolRepair(t){
+  form('Mark for repair',`<b>${esc(t.name)}</b>`,[withBy(),{k:'note',label:'Fault',req:true}],async v=>{
+    needDb();rememberBy(v.by);
+    await db.doc('tools/'+t.id).update({status:'repair',project:'',holder:'',emp:''});
+    await logTool({toolId:t.id,tool:t.name,type:'repair',project:t.project,by:v.by,note:v.note});
+  });
+}
+const empName=id=>{const e=S.emps.find(x=>x.id===id);return e?e.name:''};
+const activeEmps=()=>S.emps.filter(e=>e.status!=='left').sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+function toolAssign(t,empId){
+  const store=S.tools.filter(x=>x.status==='store').sort((a,b)=>String(a.name).localeCompare(String(b.name),undefined,{numeric:true}));
+  if(!activeEmps().length){toast('Add the employee first under Employees');location.hash='#staff';return}
+  if(!t&&!store.length){toast('No tools in store to assign');return}
+  form('Assign tool to employee',t?`<b>${esc(t.name)}</b>${t.tag?' · '+esc(t.tag):''}`:esc(empName(empId)),[
+    ...(t?[]:[{k:'tool',label:'Tool (in store)',type:'select',req:true,opts:store.map(x=>[x.id,x.name+(x.tag?' · '+x.tag:'')])}]),
+    ...(empId?[]:[{k:'emp',label:'Employee',type:'select',req:true,opts:activeEmps().map(e=>[e.id,e.name+(e.code?' · '+e.code:'')])}]),
+    {k:'project',label:'Working on project',type:'select',opts:projOpts(),blank:'Not tied to a project'},
+    withBy(),
+    {k:'note',label:'Note (accessories, bits, battery…)'}
+  ],async v=>{
+    needDb();rememberBy(v.by);
+    const tool=t||S.tools.find(x=>x.id===v.tool),eid=empId||v.emp,en=empName(eid);
+    if(!tool)throw 'Choose a tool.';
+    await db.doc('tools/'+tool.id).update({status:'person',emp:eid,holder:en,project:v.project||'',since:opDate()});
+    await logTool({toolId:tool.id,tool:tool.name,type:'assign',emp:eid,person:en,project:v.project||'',by:v.by,note:v.note});
+  },'Assign');
+}
+function empForm(e){
+  form(e?'Edit employee':'New employee','',[
+    {k:'name',label:'Name',req:true,val:e&&e.name},
+    {k:'code',label:'Employee ID',half:true,val:e&&e.code},
+    {k:'trade',label:'Trade / role',half:true,val:e&&e.trade,ph:'e.g. Carpenter'},
+    {k:'phone',label:'Mobile',half:true,val:e&&e.phone},
+    {k:'status',label:'Status',type:'select',half:true,opts:[['active','Active'],['left','Left company']],val:(e&&e.status)||'active',blank:false}
+  ],async v=>{
+    needDb();
+    if(e&&v.status==='left'&&S.tools.some(t=>t.status==='person'&&t.emp===e.id))throw 'This employee still has tools. Return them first.';
+    const d={name:v.name,code:v.code,trade:v.trade,phone:v.phone,status:v.status};
+    if(e){await db.doc('emps/'+e.id).update(d);for(const t of S.tools.filter(t=>t.status==='person'&&t.emp===e.id&&t.holder!==v.name))await db.doc('tools/'+t.id).update({holder:v.name})}
+    else{d.created=now();await db.collection('emps').add(d)}
+  });
+}
+function empHistory(e){
+  const m=S.toollog.filter(x=>x.emp===e.id);
+  info(e.name,`<p class="sub">${[e.code,e.trade,e.phone].filter(Boolean).map(esc).join(' · ')}</p><div class="hist">${m.length?m.map(toolLine).join(''):'<div><em>No tool history yet.</em></div>'}</div>`);
+}
+function empReturn(e){
+  const ts=S.tools.filter(t=>t.status==='person'&&t.emp===e.id);
+  if(ts.length===1)return toolIn(ts[0]);
+  menu('Return which tool?',esc(e.name),ts.map(t=>({label:t.name+(t.tag?' · '+t.tag:''),fn:()=>toolIn(t)})));
+}
+const TL={out:'Sent to site',in:'Returned',service:'Service',repair:'Fault reported',assign:'Assigned to employee',move:'Moved to site'};
+function toolLine(x){
+  return `<div><b>${esc(x.type==='service'?(x.svc||'Service'):TL[x.type]||x.type)}</b>${x.from?' · from '+esc(pName(x.from))+' to':''}${x.project?' · '+esc(pName(x.project)):''}${x.person?' · '+esc(x.person):''}${x.cost?' · AED '+esc(fmtN(x.cost)):''}<br><em>${esc(x.date?fmtD(x.date):fmtT(x.at))}${x.by?' · '+esc(x.by):''}${x.vendor?' · '+esc(x.vendor):''}${x.note?' · '+esc(x.note):''}</em></div>`;
+}
+function toolHistory(t){
+  const m=S.toollog.filter(x=>x.toolId===t.id);
+  const due=toolDue(t);
+  const cost=m.filter(x=>x.type==='service').reduce((a,x)=>a+num(x.cost),0);
+  info(t.name,`<p class="sub">${esc(t.kind||'')}${t.tag?' · '+esc(t.tag):''}${t.serial?' · S/N '+esc(t.serial):''}${due?' · next service '+esc(fmtD(due.next)):''}${cost?' · service spend AED '+esc(fmtN(cost)):''}</p><div class="hist">${m.length?m.map(toolLine).join(''):'<div><em>No history yet.</em></div>'}</div>`);
+}
+const TS={store:['In store','ok'],site:['On site','acc'],person:['With employee','acc'],repair:['Under repair','bad'],retired:['Retired','']};
+
+/* ---------- site deliveries ---------- */
+function suggest(inp,pool,onPick,addNew){
+  const box=document.createElement('div');box.className='sug';inp.after(box);inp.setAttribute('autocomplete','off');
+  let hits=[];
+  const upd=()=>{
+    const q=inp.value.trim().toLowerCase(),ws=q.split(/\s+/).filter(Boolean);
+    if(document.activeElement!==inp){box.innerHTML='';return}
+    const all=pool();
+    hits=(ws.length?all.filter(i=>ws.every(w=>(i.label+' '+(i.sub||'')).toLowerCase().includes(w))):all).slice(0,8);
+    const exact=all.some(i=>i.label.trim().toLowerCase()===q);
+    const showAdd=addNew&&q&&!exact;
+    if((!hits.length&&!showAdd)||(hits.length===1&&hits[0].label.toLowerCase()===q)){box.innerHTML='';return}
+    box.innerHTML=(hits.length?`<p>${ws.length?'Tap to choose':'Recent'}</p>`+hits.map((i,n)=>`<div data-row="${n}" tabindex="0" role="button"><span>${esc(i.label)} <em>${esc(i.sub||'')}</em></span></div>`).join(''):'<p>Not found in the list</p>')+(showAdd?`<div data-add="1" tabindex="0" role="button"><span><b>+ Add “${esc(inp.value.trim())}” as a new material</b> <em>choose its category and unit below</em></span></div>`:'');
+  };
+  const pick=n=>{const i=hits[n];if(!i)return;inp.value=i.label;box.innerHTML='';onPick&&onPick(i)};
+  inp.addEventListener('input',upd);inp.addEventListener('focus',upd);
+  box.addEventListener('mousedown',e=>e.preventDefault());
+  const add=()=>{box.innerHTML='';addNew(inp.value.trim())};
+  box.addEventListener('click',e=>{const r=e.target.closest('[data-row]');if(r)pick(+r.dataset.row);else if(e.target.closest('[data-add]'))add()});
+  box.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const r=e.target.closest('[data-row]');if(r){e.preventDefault();pick(+r.dataset.row)}else if(e.target.closest('[data-add]')){e.preventDefault();add()}});
+  inp.addEventListener('blur',()=>setTimeout(()=>{if(!box.contains(document.activeElement))box.innerHTML=''},150));
+}
+function setCat(frm,cat){const cs=frm.querySelector('[name=category]');if(!cs||!cat)return;if(![...cs.options].some(o=>o.value===cat)){const o=document.createElement('option');o.value=o.textContent=cat;cs.insertBefore(o,cs.lastElementChild)}cs.value=cat;cs.dispatchEvent(new Event('change'))}
+function attLinks(list){return (list||[]).map((a,i)=>`<button type="button" class="btn sm" data-a="viewAtt" data-id="${esc(a.id)}" data-k="${esc(a.type||'')}">${a.type==='application/pdf'?'PDF':'Photo'} ${i+1}</button>`).join('')}
+async function viewAtt(id,type){
+  info('Attachment','<p class="sub">Loading…</p>');
+  let src='';try{src=await blobUrl(id)}catch(e){info('Attachment',`<p class="err">Could not load the file: ${esc(e.message||e)}</p>`);return}
+  info(type==='application/pdf'?'Delivery note':'Photo',type==='application/pdf'?`<p><a class="btn pri" href="${src}" target="_blank" rel="noopener">Open PDF</a></p><p class="sub">If it does not open, the PDF can't be shown in this view.</p>`:`<img src="${src}" alt="Delivery note" style="max-width:100%;border-radius:8px;border:1px solid var(--line)">`);
+}
+function directForm(d){
+  let frmRef=null,newMat='';
+  form(d?'Edit site delivery':'Purchase delivered to site','Material bought and sent straight to a site, not through warehouse stock.',[
+    {k:'date',label:'Delivery date',type:'date',req:true,half:true,val:(d&&d.date)||today()},
+    {k:'project',label:'Project / site',type:'select',req:true,half:true,opts:projOpts(true),val:d&&d.project},
+    {k:'item',label:'Material',req:true,val:d&&d.item,ph:'Start typing to search'},
+    {k:'category',label:'Category',type:'select',req:true,half:true,opts:catOpts(d&&d.category),val:(d&&d.category)||'',blank:'Choose category'},
+    {k:'catNew',label:'New category name',ph:'Type the new category'},
+    {k:'qty',label:'Quantity',type:'number',req:true,half:true,val:d?fmtN(d.qty):''},
+    {k:'unit',label:'Unit',req:true,half:true,val:(d&&d.unit)||'pcs',list:'dl_unit'},
+    {k:'supplier',label:'Supplier name',req:true,half:true,val:d&&d.supplier,ph:'Start typing to search'},
+    {k:'supContact',label:'Supplier contact person / phone',half:true,val:d&&d.supContact},
+    {k:'ref',label:'Delivery note (DN) no.',req:true,half:true,val:d&&d.ref},
+    {k:'lpo',label:'LPO / invoice no.',half:true,val:d&&d.lpo},
+    {k:'amount',label:'Amount (AED)',type:'number',half:true,val:d&&d.amount?fmtN(d.amount):''},
+    {k:'recv',label:'Received at site by',half:true,val:d&&d.recv},
+    {k:'dn',label:'Attach delivery note (photo or PDF)'+(d&&d.dn&&d.dn.length?' · '+d.dn.length+' already attached, add more':''),type:'file',accept:'image/*,application/pdf'},
+    {k:'note',label:'Note',val:d&&d.note}
+  ],async v=>{
+    needDb();
+    const files=frmRef&&frmRef.querySelector('[name=dn]')?[...frmRef.querySelector('[name=dn]').files]:[];
+    if(files.length&&!assets)throw 'Attaching files is not available for your access level. Ask the owner to make you a Contributor or Editor.';
+    if(!d&&!files.length)throw 'Attach a photo or PDF of the signed delivery note.';
+    const dn=(d&&d.dn||[]).slice();
+    for(const f of files){
+      const type=f.type==='application/pdf'||/\.pdf$/i.test(f.name)?'application/pdf':(f.type||'image/jpeg');
+      if(!/^image\/(png|jpeg|gif|webp)$|^application\/pdf$/.test(type))throw `"${f.name}" is not a photo (JPG, PNG) or PDF.`;
+      try{const r=await assets.upload(f,{type});dn.push({id:r.id,type:r.contentType,name:f.name})}
+      catch(e){throw 'Upload failed for '+f.name+': '+(e&&(e.message||e.code)||'error')}
+    }
+    const cat=await readCat(v);
+    const x={date:v.date,project:v.project,item:v.item,category:cat,qty:num(v.qty),unit:v.unit,supplier:v.supplier,supContact:v.supContact,amount:num(v.amount),ref:v.ref,lpo:v.lpo,recv:v.recv,note:v.note,dn};
+    if(newMat&&!S.items.some(i=>i.name.trim().toLowerCase()===v.item.toLowerCase())){await db.collection('items').add({name:v.item,category:cat,unit:v.unit,min:0,qty:0,counted:true,loc:'',source:'site purchase',created:now()})}
+    if(d)await db.doc('direct/'+d.id).update(x);
+    else{x.by=me;x.created=now();await db.collection('direct').add(x)}
+  },null,frm=>{
+    frmRef=frm;catHook(frm);
+    suggest(frm.querySelector('[name=supplier]'),()=>{const m=new Map();for(const x of [...S.direct].sort((a,b)=>String(b.date).localeCompare(String(a.date)))){const k=String(x.supplier||'').trim().toLowerCase();if(k&&!m.has(k))m.set(k,{label:x.supplier.trim(),sub:x.supContact||'',contact:x.supContact||''})}return [...m.values()]},i=>{if(i.contact&&!frm.querySelector('[name=supContact]').value)frm.querySelector('[name=supContact]').value=i.contact;frm.querySelector('[name=ref]').focus()});
+    suggest(frm.querySelector('[name=item]'),()=>{const m=new Map();for(const i of S.items){m.set(i.name.trim().toLowerCase(),{label:i.name,sub:[i.category,i.unit,'stock item'].filter(Boolean).join(' · '),category:i.category,unit:i.unit})}for(const x of S.direct){const k=String(x.item||'').trim().toLowerCase();if(k&&!m.has(k))m.set(k,{label:x.item.trim(),sub:[x.category,x.unit,'bought before'].filter(Boolean).join(' · '),category:x.category,unit:x.unit})}for(const r of S.returns){const k=String(r.name||'').trim().toLowerCase();if(k&&!m.has(k))m.set(k,{label:r.name.trim(),sub:[r.category,r.unit].filter(Boolean).join(' · '),category:r.category,unit:r.unit})}return [...m.values()].sort((a,b)=>a.label.localeCompare(b.label))},i=>{newMat='';setCat(frm,i.category);if(i.unit)frm.querySelector('[name=unit]').value=i.unit;frm.querySelector('[name=qty]').focus()},name=>{newMat=name;const n=$('#newMatNote');if(n)n.textContent='“'+name+'” will be added to the material list when you save. Choose its category and unit.';frm.querySelector('[name=category]').focus()});
+    frm.querySelector('[name=item]').closest('.fld').insertAdjacentHTML('beforeend','<div class="sub" id="newMatNote" style="color:var(--accink);margin-top:4px"></div>');
+    frm.querySelector('[name=item]').addEventListener('input',()=>{if(newMat&&frm.querySelector('[name=item]').value.trim()!==newMat){newMat='';$('#newMatNote').textContent=''}});
+    if(!assets){const f=frm.querySelector('[name=dn]');if(f){const l=f.closest('.fld');l.querySelector('span').textContent='Attach delivery note: not available for your access level';f.disabled=true}}
+  });
+}
+
+/* ---------- projects ---------- */
+function projectForm(p){
+  form(p?'Edit project':'New project / site','',[
+    {k:'code',label:'Project code',half:true,val:p&&p.code,ph:'e.g. P-2412'},
+    {k:'status',label:'Status',type:'select',half:true,opts:[['active','Active'],['snag','Snag / handover'],['closed','Closed']],val:(p&&p.status)||'active',blank:false},
+    {k:'name',label:'Project name',req:true,val:p&&p.name},
+    {k:'loc',label:'Site location',half:true,val:p&&p.loc},
+    ...personFields(p&&p.pm,{optional:true,label:'Site in-charge (responsible person)'}),
+    {k:'eng',label:'Project engineer',half:true,val:p&&p.eng},
+    {k:'engPhone',label:'Engineer mobile',type:'tel',half:true,val:p&&p.engPhone},
+    {k:'engEmail',label:'Engineer email',type:'email',half:true,val:p&&p.engEmail},
+    {k:'client',label:'Client / consultant',half:true,val:p&&p.client},
+  ],async v=>{
+    needDb();
+    const r=readPerson(v);
+    const d={code:v.code,name:v.name,status:v.status,loc:v.loc,pm:r.holder,pmEmp:r.emp,eng:v.eng,engPhone:v.engPhone,engEmail:v.engEmail,client:v.client};
+    if(p)await db.doc('projects/'+p.id).update(d);else{d.created=now();await db.collection('projects').add(d)}
+  },null,personHook);
+}
+async function projectReport(p){
+  info('Report · '+(p.code?p.code+' · ':'')+p.name,'<p class="sub">Loading full history…</p>');
+  let mv=[];
+  try{needDb();const snap=await db.collection('moves').where('project','==',p.id).get();mv=snap.docs.map(d=>Object.assign({id:d.id},d.data()))}
+  catch(e){info('Report',`<p class="err">${esc(errMsg(e))}</p>`);return}
+  const catOf=m=>{if(m.category)return m.category;const it=m.itemId&&S.items.find(i=>i.id===m.itemId);if(it)return it.category||'';const r=m.retId&&S.returns.find(x=>x.id===m.retId);return r?r.category||'':''};
+  const agg={};
+  for(const m of mv){
+    if(!['out','ret-out','ret-in'].includes(m.type))continue;
+    const k=(m.itemId||String(m.item).trim().toLowerCase())+'|'+(m.unit||'');
+    const a=agg[k]=agg[k]||{item:m.item,category:catOf(m),unit:m.unit||'',out:0,fromRet:0,ret:0};
+    if(m.type==='out')a.out+=num(m.qty);else if(m.type==='ret-out')a.fromRet+=num(m.qty);else a.ret+=num(m.qty);
+  }
+  const rows=Object.values(agg).map(a=>Object.assign(a,{net:a.out+a.fromRet-a.ret})).sort((a,b)=>String(a.category).localeCompare(String(b.category))||String(a.item).localeCompare(String(b.item)));
+  const dir=S.direct.filter(d=>d.project===p.id).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+  const dirAmt=dir.reduce((a,d)=>a+num(d.amount),0);
+  const inStore=S.returns.filter(r=>r.project===p.id&&(r.status||'available')==='available');
+  const tools=S.tools.filter(t=>(t.status==='site'||t.status==='person')&&t.project===p.id);
+  const retLog=mv.filter(m=>m.type==='ret-in').sort((a,b)=>String(a.at).localeCompare(String(b.at)));
+  const T=(head,body)=>`<div class="scroll"><table class="rep"><thead><tr>${head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`;
+  const n=v=>v?esc(fmtN(v)):'–';
+  const html=`<p class="sub">${[p.loc,p.client,p.pm?'In-charge: '+p.pm:'',p.eng?'Engineer: '+p.eng:'',p.engPhone].filter(Boolean).map(esc).join(' · ')}<br>Report date ${esc(fmtD(today()))}</p>
+  <div class="dsec"><h4>Material used (issued minus returned)</h4>${rows.length?T(['Item','Category','Issued from stock','Issued from returns','Returned to warehouse','Net used','Unit'],rows.map(a=>`<tr><td>${esc(a.item)}</td><td>${esc(a.category)}</td><td>${n(a.out)}</td><td>${n(a.fromRet)}</td><td>${n(a.ret)}</td><td><b>${esc(fmtN(a.net))}</b></td><td>${esc(a.unit)}</td></tr>`).join('')):'<p class="sub">Nothing issued to this project yet.</p>'}
+  <h4>Returns from this site (${retLog.length})</h4>${retLog.length?T(['Date','Material','Category','Qty','Unit','Condition','By'],retLog.map(m=>`<tr><td>${esc(fmtD(m.at.slice(0,10)))}</td><td>${esc(m.item)}</td><td>${esc(catOf(m))}</td><td>${n(m.qty)}</td><td>${esc(m.unit||'')}</td><td>${esc(m.note||'')}</td><td>${esc(m.by||'')}</td></tr>`).join('')):'<p class="sub">No returns.</p>'}
+  <h4>Returned material still in warehouse (${inStore.length})</h4>${inStore.length?T(['Material','Qty','Unit','Condition','Location'],inStore.map(r=>`<tr><td>${esc(r.name)}</td><td>${n(r.qty)}</td><td>${esc(r.unit||'')}</td><td>${esc(r.cond||'')}</td><td>${esc(r.loc||'')}</td></tr>`).join('')):'<p class="sub">None.</p>'}
+  <h4>Delivered direct to site (${dir.length}${dirAmt?' · AED '+esc(dirAmt.toLocaleString('en',{maximumFractionDigits:2})):''})</h4>${dir.length?T(['Date','Material','Qty','Unit','Supplier','Ref','AED'],dir.map(d=>`<tr><td>${esc(fmtD(d.date))}</td><td>${esc(d.item)}</td><td>${n(d.qty)}</td><td>${esc(d.unit||'')}</td><td>${esc(d.supplier||'')}</td><td>${esc(d.ref||'')}</td><td>${n(d.amount)}</td></tr>`).join('')):'<p class="sub">None.</p>'}
+  <h4>Tools currently at this project (${tools.length})</h4>${tools.length?T(['Tool','Tag','Responsible','Since'],tools.map(t=>`<tr><td>${esc(t.name)}</td><td>${esc(t.tag||'')}</td><td>${esc(t.holder||'')}</td><td>${esc(fmtD(t.since))}</td></tr>`).join('')):'<p class="sub">None.</p>'}</div>`;
+  open(`<h3>${esc('Report · '+(p.code?p.code+' · ':'')+p.name)}</h3>${html}<div class="dacts"><button class="btn" data-close type="button">Close</button><button class="btn pri" id="repCsv" type="button">Download CSV</button></div>`);
+  dlg.classList.add('wide');
+  dlg.querySelector('[data-close]').onclick=close;
+  $('#repCsv').onclick=()=>{
+    const out=[['Project',(p.code?p.code+' · ':'')+p.name],['Engineer',p.eng||''],['In-charge',p.pm||''],['Report date',today()],[],['MATERIAL USED'],['Item','Category','Issued from stock','Issued from returns','Returned to warehouse','Net used','Unit'],...rows.map(a=>[a.item,a.category,fmtN(a.out),fmtN(a.fromRet),fmtN(a.ret),fmtN(a.net),a.unit]),[],['RETURNS FROM SITE'],['Date','Material','Category','Qty','Unit','Condition','By'],...retLog.map(m=>[m.at.slice(0,10),m.item,catOf(m),fmtN(m.qty),m.unit,m.note,m.by]),[],['DIRECT TO SITE'],['Date','Material','Qty','Unit','Supplier','Ref','AED'],...dir.map(d=>[d.date,d.item,fmtN(d.qty),d.unit,d.supplier,d.ref,fmtN(d.amount)])];
+    csv('project-report-'+String(p.code||p.name).replace(/[^A-Za-z0-9-]+/g,'-'),out[0],out.slice(1));
+  };
+}
+function projectDetail(p){
+  const out=S.moves.filter(m=>m.project===p.id&&(m.type==='out'||m.type==='ret-out'));
+  const ret=S.returns.filter(r=>r.project===p.id&&r.status==='available');
+  const tools=S.tools.filter(t=>t.status==='site'&&t.project===p.id);
+  const dir=S.direct.filter(d=>d.project===p.id).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  const amt=dir.reduce((a,d)=>a+num(d.amount),0);
+  info((p.code?p.code+' · ':'')+p.name,`<p class="sub">${[p.loc,p.client,p.pm?'In-charge: '+p.pm:'',p.eng?'Engineer: '+p.eng:'',p.engPhone,p.engEmail].filter(Boolean).map(esc).join(' · ')}</p><p><button class="btn pri" type="button" id="toRep">Usage and returns report</button></p><div class="dsec">
+  <h4>Tools on this site (${tools.length})</h4><div class="hist">${tools.map(t=>`<div><b>${esc(t.name)}</b>${t.tag?' · '+esc(t.tag):''}<br><em>with ${esc(t.holder||'—')} since ${esc(fmtD(t.since))}</em></div>`).join('')||'<div><em>None</em></div>'}</div>
+  <h4>Returned material in warehouse (${ret.length})</h4><div class="hist">${ret.map(r=>`<div><b>${esc(r.name)}</b> · ${esc(fmtN(r.qty))} ${esc(r.unit||'')}<br><em>${esc(r.cond||'')}${r.loc?' · '+esc(r.loc):''}</em></div>`).join('')||'<div><em>None</em></div>'}</div>
+  <h4>Issued from warehouse (${out.length})</h4><div class="hist">${out.map(m=>`<div><b>${esc(m.item)}</b> · ${esc(fmtN(m.qty))} ${esc(m.unit||'')}<br><em>${esc(fmtT(m.at))}${m.type==='ret-out'?' · from returns':''}${m.taker?' · '+esc(m.taker):''}</em></div>`).join('')||'<div><em>None in recent history</em></div>'}</div>
+  <h4>Delivered direct to site (${dir.length}${amt?' · AED '+esc(fmtN(amt)):''})</h4><div class="hist">${dir.map(d=>`<div><b>${esc(d.item)}</b> · ${esc(fmtN(d.qty))} ${esc(d.unit||'')}<br><em>${esc(fmtD(d.date))}${d.supplier?' · '+esc(d.supplier):''}${d.amount?' · AED '+esc(fmtN(d.amount)):''}${d.ref?' · '+esc(d.ref):''}</em></div>`).join('')||'<div><em>None</em></div>'}</div></div>`);
+  const tr=$('#toRep');if(tr)tr.onclick=()=>projectReport(p);
+}
+
+/* ---------- CSV ---------- */
+function csv(name,head,rows){
+  const c=v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const data='﻿'+[head,...rows].map(r=>r.map(c).join(',')).join('\r\n');
+  if(!dl){toast('Download is not available in this view');return}
+  dl.save({filename:name+'-'+today()+'.csv',data}).catch(e=>{if(e&&e.code!=='declined')toast('Download failed: '+(e.message||e.code))});
+}
+const exporters={
+  stock:()=>csv('stock',['Item','Category','Qty','Unit','Min','Location'],S.items.map(i=>[i.name,i.category,fmtN(i.qty),i.unit,fmtN(i.min),i.loc])),
+  returns:()=>csv('site-returns',['Material','From project','Qty','Unit','Condition','Keep for','Location','Status','Date','Note'],S.returns.map(r=>[r.name,pName(r.project),fmtN(r.qty),r.unit,r.cond,r.keep,r.loc,r.status,r.date,r.note])),
+  tools:()=>csv('tools',['Tool','Type','Tag','Serial','Status','Project','With','Since','Last service','Next service'],S.tools.map(t=>{const d=toolDue(t);return [t.name,t.kind,t.tag,t.serial,(TS[t.status]||[t.status])[0],pName(t.project),t.holder,t.since,t.lastSvc,d?d.next:'']})),
+  site:()=>csv('site-deliveries',['Date','Project','Material','Category','Qty','Unit','Supplier','Supplier contact','DN no.','LPO / invoice','Amount AED','Received by','DN attached','Note'],S.direct.map(d=>[d.date,pName(d.project),d.item,d.category,fmtN(d.qty),d.unit,d.supplier,d.supContact,d.ref,d.lpo,fmtN(d.amount),d.recv,(d.dn||[]).length?'Yes':'No',d.note])),
+  moves:()=>csv('stock-movements',['When','Type','Item','Qty','Unit','Expected','Difference','Reason','Project','Taken by','Done by','Note'],S.moves.map(m=>[m.at,MV[m.type]||m.type,m.item,fmtN(m.qty),m.unit,m.expected!=null?fmtN(m.expected):'',m.diff?fmtN(m.diff):'',m.reason,pName(m.project),m.taker,m.by,m.note]))
+};
+
+/* ---------- views ---------- */
+const match=(q,...xs)=>!q||xs.join(' ').toLowerCase().includes(q.toLowerCase());
+const V={};
+V.home={frame:()=>`<div id="list"></div>`,list(){
+  const low=S.items.filter(isLow);
+  const uncounted=S.items.filter(i=>!i.counted).length;
+  const out=S.tools.filter(t=>t.status==='site');const withEmp=S.tools.filter(t=>t.status==='person');
+  const due=S.tools.filter(t=>t.status!=='retired').map(t=>[t,toolDue(t)]).filter(([t,d])=>d&&d.days<=14).sort((a,b)=>a[1].days-b[1].days);
+  const rep=S.tools.filter(t=>t.status==='repair');
+  const ret=S.returns.filter(r=>r.status==='available');
+  const bySite={};out.forEach(t=>{(bySite[t.project]=bySite[t.project]||[]).push(t)});
+  const feed=[...S.moves.slice(0,25).map(m=>({at:m.at,h:`<b>${esc(MV[m.type]||m.type)}</b> ${esc(fmtN(m.qty))} ${esc(m.unit||'')} ${esc(m.item)}${m.project?' · '+esc(pName(m.project)):''}`,by:m.by})),...S.toollog.slice(0,25).map(x=>({at:x.at,h:`<b>${esc(x.type==='service'?(x.svc||'Service'):TL[x.type]||x.type)}</b> ${esc(x.tool)}${x.project?' · '+esc(pName(x.project)):''}${x.person?' · '+esc(x.person):''}`,by:x.by}))].sort((a,b)=>String(b.at).localeCompare(String(a.at))).slice(0,15);
+  return `<div class="kpis">
+  <a class="kpi${low.length?' hot':''}" href="#stock"><b>${low.length}</b><span>items low on stock</span></a>
+  <a class="kpi" href="#tools"><b>${out.length+withEmp.length}</b><span>tools out (${out.length} on sites, ${withEmp.length} with staff)</span></a>
+  <a class="kpi${due.some(([,d])=>d.days<0)||rep.length?' hot':''}" href="#tools"><b>${due.length+rep.length}</b><span>service due or in repair</span></a>
+  <a class="kpi" href="#returns"><b>${ret.length}</b><span>site-return lots in store</span></a></div>
+  ${uncounted?`<p class="note">${uncounted} stock items have no count yet. Open Stock and use Count to enter what is on the shelf; low-stock alerts start after that.</p>`:''}
+  <div class="grid2"><div>
+  <section><h2>Low stock <small>reorder these</small></h2><div class="list">${low.map(i=>`<div class="row low"><div><div class="nm">${esc(i.name)}</div><div class="mt">alert at ${esc(fmtN(i.min))} · ${esc(i.category||'')}</div></div><div class="q">${esc(fmtN(i.qty))}<small>${esc(i.unit||'')}</small></div></div>`).join('')||'<div class="empty">Nothing is low right now.</div>'}</div></section>
+  ${(()=>{const since=new Date(Date.now()-30*864e5).toISOString();const dv=S.moves.filter(m=>m.type==='count'&&m.diff&&m.at>=since);if(!dv.length)return '';const short=dv.filter(m=>m.diff<0);return `<section><h2>Stock differences <small>last 30 days${short.length?' · '+short.length+' shortages':''}</small></h2><div class="list">${dv.map(m=>`<div class="row"><div><div class="nm">${esc(m.item)}</div><div class="mt"><span class="tag ${m.diff<0?'bad':'warn'}">${m.diff<0?'Short '+esc(fmtN(-m.diff)):'Excess '+esc(fmtN(m.diff))} ${esc(m.unit||'')}</span>${esc(m.reason||'')} · counted ${esc(fmtT(m.at))}${m.by?' by '+esc(m.by):''}${m.note?' · '+esc(m.note):''}</div></div></div>`).join('')}</div></section>`})()}
+  <section><h2>Service and repairs</h2><div class="list">${rep.map(t=>`<div class="row"><div><div class="nm">${esc(t.name)}</div><div class="mt"><span class="tag bad">Under repair</span>${t.tag?esc(t.tag):''}</div></div></div>`).join('')}${due.map(([t,d])=>`<div class="row"><div><div class="nm">${esc(t.name)}</div><div class="mt"><span class="tag ${d.days<0?'bad':'warn'}">${d.days<0?esc(-d.days)+' days overdue':d.days===0?'Due today':'Due in '+esc(d.days)+' days'}</span>${t.status==='site'?'at '+esc(pName(t.project)):'in store'}</div></div></div>`).join('')||(rep.length?'':'<div class="empty">No service due in the next 14 days.</div>')}</div></section>
+  </div><div>
+  <section><h2>Tools on sites</h2><div class="list">${Object.entries(bySite).map(([p,ts])=>`<div class="row"><div><div class="nm">${esc(pName(p))}</div><div class="mt">${ts.map(t=>esc(t.name)+(t.holder?' ('+esc(t.holder)+')':'')).join(', ')}</div></div><div class="q">${ts.length}<small>tools</small></div></div>`).join('')||'<div class="empty">All tools are in the warehouse.</div>'}</div></section>
+  <section><h2>Recent activity</h2><div class="list feed">${feed.map(f=>`<div class="row"><div class="d">${esc(fmtT(f.at))}</div><div>${f.h}${f.by?`<div class="mt">${esc(f.by)}</div>`:''}</div></div>`).join('')||'<div class="empty">No activity yet.</div>'}</div></section>
+  </div></div>`;
+}};
+V.stock={frame:()=>`<div class="bar"><input type="search" id="q" placeholder="Search stock items" aria-label="Search stock items"><button class="btn pri" data-a="newItem" type="button">New item</button><button class="btn" data-a="cats" type="button">Categories</button><button class="btn" data-a="exp" data-k="stock" type="button">Export</button><button class="btn" data-a="exp" data-k="moves" type="button">Movements</button></div><div class="chips" id="chips"></div><div id="list"></div>`,
+list(){
+  const used=new Set(S.items.map(i=>i.category||'Other'));
+  const CL=getCats();const cats=[...CL.filter(c=>used.has(c)),...[...used].filter(c=>!CL.includes(c)).sort()];
+  const ch=$('#chips');if(ch)ch.innerHTML=['All','Low stock',...cats].map(c=>`<button type="button" data-a="cat" data-k="${esc(c)}" aria-pressed="${(st.stockCat||'All')===c}">${esc(c)}</button>`).join('');
+  const q=st.q.stock||'';
+  const rows=S.items.filter(i=>match(q,i.name,i.category,i.loc)&&(!st.stockCat||st.stockCat==='All'||(st.stockCat==='Low stock'?isLow(i):(i.category||'Other')===st.stockCat)))
+    .sort((a,b)=>(isLow(b)-isLow(a))||((getCats().indexOf(a.category)+1||99)-(getCats().indexOf(b.category)+1||99))||String(a.category).localeCompare(String(b.category))||String(a.name).localeCompare(String(b.name)));
+  return `<div class="list">${rows.map(i=>`<div class="row${isLow(i)?' low':''}"><div><div class="nm">${esc(i.name)}</div><div class="mt">${esc(i.category||'')}${i.loc?' · '+esc(i.loc):''}${num(i.min)?' · alert at '+esc(fmtN(i.min)):''}${isLow(i)?' · <span class="tag bad">Low</span>':''}${i.counted?'':' · <span class="tag warn">Not counted</span>'}${(r=>r?` · <span class="tag acc">+${esc(fmtN(r))} returned from sites</span>`:'')(retQty(i))}</div></div><div class="q">${i.counted?esc(fmtN(i.qty)):'–'}<small>${esc(i.unit||'')}</small></div><div class="acts"><button class="btn sm" data-a="in" data-id="${esc(i.id)}" type="button">Stock in</button><button class="btn sm" data-a="out" data-id="${esc(i.id)}" type="button">Issue to site</button><button class="btn sm" data-a="count" data-id="${esc(i.id)}" type="button">Count</button><button class="btn sm" data-a="itemMore" data-id="${esc(i.id)}" type="button">More</button></div></div>`).join('')||`<div class="empty">${S.items.length?'No items match.':'No stock items yet. Add your first with New item.'}</div>`}</div>`;
+}};
+V.returns={frame:()=>`<div class="bar"><input type="search" id="q" placeholder="Search returned material" aria-label="Search returned material"><select id="retProj" aria-label="Filter by project"></select><button class="btn pri" data-a="newRet" type="button">Add return</button><button class="btn" data-a="exp" data-k="returns" type="button">Export</button></div><div class="chips" id="chips"></div><div id="list"></div>`,
+list(){
+  fillSel('#retProj',[['','All projects'],...projOpts(true)],st.retProj);
+  const ch=$('#chips');if(ch)ch.innerHTML=[['available','In store'],['used','Used up'],['all','All']].map(([k,l])=>`<button type="button" data-a="retSt" data-k="${k}" aria-pressed="${st.retStatus===k}">${l}</button>`).join('');
+  const q=st.q.returns||'';
+  const rows=S.returns.filter(r=>match(q,r.name,r.category,r.loc,r.note,pName(r.project))&&(!st.retProj||r.project===st.retProj)&&(st.retStatus==='all'||(r.status||'available')===st.retStatus))
+    .sort((a,b)=>pName(a.project).localeCompare(pName(b.project))||String(a.name).localeCompare(String(b.name)));
+  return `<div class="list">${rows.map(r=>`<div class="row"><div>${r.photo?`<button type="button" class="thumb" data-a="viewAtt" data-id="${esc(r.photo)}" data-k="image" aria-label="View photo"><img data-blob="${esc(r.photo)}" alt=""></button>`:''}<div class="nm">${esc(r.name)}</div><div class="mt"><span class="tag acc">${esc(pName(r.project))}</span>${r.keep==='snag'?'<span class="tag">For snags</span>':'<span class="tag ok">Any project</span>'}${r.cond&&r.cond!=='Good'?`<span class="tag ${r.cond==='Damaged'?'bad':'warn'}">${esc(r.cond)}</span>`:''}${r.loc?' '+esc(r.loc):''}${r.note?' · '+esc(r.note):''}</div></div><div class="q">${esc(fmtN(r.qty))}<small>${esc(r.unit||'')}</small></div><div class="acts">${r.status==='used'?'':`<button class="btn sm" data-a="retUse" data-id="${esc(r.id)}" type="button">Use / issue</button>`}<button class="btn sm" data-a="retMore" data-id="${esc(r.id)}" type="button">More</button></div></div>`).join('')||`<div class="empty">${S.returns.length?'Nothing matches.':'No returned material yet. When leftovers come back from a site, record them with Add return.'}</div>`}</div>`;
+}};
+V.tools={frame:()=>`<div class="bar"><input type="search" id="q" placeholder="Search tools, tag no., site, person" aria-label="Search tools"><button class="btn pri" data-a="newTool" type="button">New tool</button><button class="btn" data-a="exp" data-k="tools" type="button">Export</button></div><div class="chips" id="chips"></div><div id="list"></div>`,
+list(){
+  const ch=$('#chips');if(ch)ch.innerHTML=[['','All'],['store','In store'],['site','On site'],['person','With employees'],['repair','Under repair'],['due','Service due'],...TKIND.filter(k=>S.tools.some(t=>t.kind===k)).map(k=>['k:'+k,k])].map(([k,l])=>`<button type="button" data-a="toolSt" data-k="${esc(k)}" aria-pressed="${st.toolStatus===k}">${esc(l)}</button>`).join('');
+  const q=st.q.tools||'',f=st.toolStatus;
+  const rows=S.tools.filter(t=>match(q,t.name,t.kind,t.tag,t.serial,t.holder,pName(t.project))&&(!f||(f==='due'?(d=>d&&d.days<=14)(toolDue(t)):f.startsWith('k:')?t.kind===f.slice(2):t.status===f))&&(f==='retired'||t.status!=='retired'||!!q))
+    .sort((a,b)=>String(a.kind).localeCompare(String(b.kind))||String(a.name).localeCompare(String(b.name),undefined,{numeric:true}));
+  return `<div class="list">${rows.map(t=>{const [sl,sc]=TS[t.status]||[t.status,''];const d=toolDue(t);return `<div class="row"><div><div class="nm">${esc(t.name)}</div><div class="mt"><span class="tag ${sc}">${esc(sl)}</span>${t.status==='site'?esc(pName(t.project))+(t.holder?' · responsible: '+esc(t.holder):'')+' · since '+esc(fmtD(t.since))+(t.due?(t.due<today()?` · <span class="tag bad">return overdue ${esc(fmtD(t.due))}</span>`:' · return by '+esc(fmtD(t.due))):'')+' · ':t.status==='person'?esc(t.holder||empName(t.emp))+(t.project?' · '+esc(pName(t.project)):'')+' · since '+esc(fmtD(t.since))+' · ':''}${esc(t.kind||'')}${t.tag?' · '+esc(t.tag):''}${d?` · <span class="tag ${d.days<0?'bad':d.days<=14?'warn':''}">${d.days<0?'Service overdue':'Service '+esc(fmtD(d.next))}</span>`:''}</div></div><div class="acts">${t.status==='store'?`<button class="btn sm pri" data-a="tOut" data-id="${esc(t.id)}" type="button">Send to site</button><button class="btn sm" data-a="tAsg" data-id="${esc(t.id)}" type="button">Assign to employee</button>`:t.status==='site'?`<button class="btn sm pri" data-a="tIn" data-id="${esc(t.id)}" type="button">Return to warehouse</button><button class="btn sm" data-a="tMove" data-id="${esc(t.id)}" type="button">Move to other site</button>`:t.status==='person'?`<button class="btn sm pri" data-a="tIn" data-id="${esc(t.id)}" type="button">Return to warehouse</button>`:''}<button class="btn sm" data-a="tSvc" data-id="${esc(t.id)}" type="button">Log service</button><button class="btn sm" data-a="toolMore" data-id="${esc(t.id)}" type="button">More</button></div></div>`}).join('')||`<div class="empty">${S.tools.length?'No tools match.':'No tools yet. Add them with New tool.'}</div>`}</div>`;
+}};
+V.site={frame:()=>`<div class="bar"><input type="search" id="q" placeholder="Search material, supplier, LPO" aria-label="Search site deliveries"><select id="siteProj" aria-label="Filter by project"></select><button class="btn pri" data-a="newDir" type="button">Add delivery</button><button class="btn" data-a="exp" data-k="site" type="button">Export</button></div><div id="list"></div>`,
+list(){
+  fillSel('#siteProj',[['','All projects'],...projOpts(true)],st.siteProj);
+  const q=st.q.site||'';
+  const rows=S.direct.filter(d=>match(q,d.item,d.supplier,d.ref,d.recv,d.note,pName(d.project))&&(!st.siteProj||d.project===st.siteProj)).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  const amt=rows.reduce((a,d)=>a+num(d.amount),0);
+  return `${rows.length?`<p class="sum"><b>${rows.length}</b> deliveries${amt?` · <b>AED ${esc(amt.toLocaleString('en',{maximumFractionDigits:2}))}</b>`:''}</p>`:''}<div class="list">${rows.map(d=>`<div class="row"><div><div class="nm">${esc(d.item)}</div><div class="mt"><span class="tag acc">${esc(pName(d.project))}</span>${esc(fmtD(d.date))}${d.category?' · '+esc(d.category):''}${d.supplier?' · '+esc(d.supplier):''}${d.supContact?' ('+esc(d.supContact)+')':''}${d.ref?' · DN '+esc(d.ref):''}${d.lpo?' · LPO '+esc(d.lpo):''}${d.recv?' · recd. '+esc(d.recv):''}${d.amount?' · AED '+esc(fmtN(d.amount)):''}${d.dn&&d.dn.length?'':' · <span class="tag warn">No DN attached</span>'}</div></div><div class="q">${esc(fmtN(d.qty))}<small>${esc(d.unit||'')}</small></div><div class="acts">${attLinks(d.dn)}<button class="btn sm" data-a="dirEdit" data-id="${esc(d.id)}" type="button">Edit</button><button class="btn sm" data-a="dirDel" data-id="${esc(d.id)}" type="button">Delete</button></div></div>`).join('')||`<div class="empty">${S.direct.length?'Nothing matches.':'No direct-to-site purchases recorded yet.'}</div>`}</div>`;
+}};
+V.staff={frame:()=>`<div class="bar"><input type="search" id="q" placeholder="Search employees or tools" aria-label="Search employees"><button class="btn pri" data-a="newEmp" type="button">New employee</button><button class="btn" data-a="tAsgAny" type="button">Assign tool</button></div><div class="chips" id="chips"></div><div id="list"></div>`,
+list(){
+  const ch=$('#chips');if(ch)ch.innerHTML=[['active','Active'],['tools','Holding tools'],['left','Left company'],['all','All']].map(([k,l])=>`<button type="button" data-a="empSt" data-k="${k}" aria-pressed="${(st.empStatus||'active')===k}">${l}</button>`).join('');
+  const q=st.q.staff||'',f=st.empStatus||'active';
+  const held=id=>S.tools.filter(t=>t.status==='person'&&t.emp===id);
+  const rows=S.emps.filter(e=>{const ts=held(e.id);return match(q,e.name,e.code,e.trade,ts.map(t=>t.name+' '+(t.tag||'')).join(' '))&&(f==='all'||(f==='tools'?ts.length>0:f==='left'?e.status==='left':e.status!=='left'))}).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+  const total=S.tools.filter(t=>t.status==='person').length;
+  return `${total?`<p class="sum"><b>${total}</b> tools assigned to employees</p>`:''}<div class="list">${rows.map(e=>{const ts=held(e.id);return `<div class="row"><div><div class="nm">${esc(e.name)}</div><div class="mt">${e.status==='left'?'<span class="tag">Left</span>':''}${[e.code,e.trade,e.phone].filter(Boolean).map(esc).join(' · ')}${ts.length?'<br>'+ts.map(t=>`<span class="tag acc">${esc(t.name)}${t.tag?' · '+esc(t.tag):''}</span>`).join(''):''}</div></div><div class="q">${ts.length}<small>tools</small></div><div class="acts">${e.status==='left'?'':`<button class="btn sm pri" data-a="empAsg" data-id="${esc(e.id)}" type="button">Assign tool</button>`}${ts.length?`<button class="btn sm" data-a="empRet" data-id="${esc(e.id)}" type="button">Return tool</button>`:''}<button class="btn sm" data-a="empHist" data-id="${esc(e.id)}" type="button">History</button><button class="btn sm" data-a="empEdit" data-id="${esc(e.id)}" type="button">Edit</button></div></div>`}).join('')||`<div class="empty">${S.emps.length?'No employees match.':'No employees yet. Add your technicians and foremen with New employee, then assign tools to them.'}</div>`}</div>`;
+}};
+V.projects={frame:()=>`<div class="bar"><input type="search" id="q" placeholder="Search projects" aria-label="Search projects"><button class="btn pri" data-a="newProj" type="button">New project</button></div><div class="chips" id="chips"></div><div id="list"></div>`,
+list(){
+  const ch=$('#chips');if(ch)ch.innerHTML=[['active','Active'],['snag','Snag / handover'],['closed','Closed'],['all','All']].map(([k,l])=>`<button type="button" data-a="projSt" data-k="${k}" aria-pressed="${st.projStatus===k}">${l}</button>`).join('');
+  const q=st.q.projects||'';
+  const rows=S.projects.filter(p=>match(q,p.code,p.name,p.loc,p.pm)&&(st.projStatus==='all'||(st.projStatus==='active'?(p.status||'active')!=='closed':p.status===st.projStatus))).sort((a,b)=>String(a.code||a.name).localeCompare(String(b.code||b.name),undefined,{numeric:true}));
+  return `<div class="list">${rows.map(p=>{const tl=S.tools.filter(t=>t.status==='site'&&t.project===p.id).length,rl=S.returns.filter(r=>r.project===p.id&&r.status==='available').length,dl_=S.direct.filter(d=>d.project===p.id).length;return `<div class="row"><div><div class="nm">${p.code?esc(p.code)+' · ':''}${esc(p.name)}</div><div class="mt">${p.status==='snag'?'<span class="tag warn">Snag / handover</span>':p.status==='closed'?'<span class="tag">Closed</span>':'<span class="tag ok">Active</span>'}${esc(p.loc||'')}${p.pm?' · in-charge '+esc(p.pm):''}${p.eng?' · engineer '+esc(p.eng)+(p.engPhone?' ('+esc(p.engPhone)+')':''):''} · ${tl} tools on site · ${rl} return lots · ${dl_} site deliveries</div></div><div class="acts"><button class="btn sm pri" data-a="projView" data-id="${esc(p.id)}" type="button">Open</button><button class="btn sm" data-a="projRep" data-id="${esc(p.id)}" type="button">Report</button><button class="btn sm" data-a="projEdit" data-id="${esc(p.id)}" type="button">Edit</button></div></div>`}).join('')||`<div class="empty">${S.projects.length?'No projects match.':'No projects yet. Add your sites here first; every issue, return and tool check-out is tagged to one.'}</div>`}</div>`;
+}};
+
+function fillSel(sel,opts,val){
+  const el=$(sel);if(!el||document.activeElement===el)return;
+  const h=opts.map(([v,l])=>`<option value="${esc(v)}"${v===val?' selected':''}>${esc(l)}</option>`).join('');
+  if(el.dataset.h!==h){el.innerHTML=h;el.dataset.h=h}
+}
+function route(){
+  const h=location.hash.slice(1);
+  const v=V[h]?h:'home';
+  document.querySelectorAll('nav a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  if(v!==view){view=v;$('#view').innerHTML=V[v].frame();const q=$('#q');if(q){q.value=st.q[v]||'';q.oninput=()=>{st.q[v]=q.value;draw()}}
+    const sp=$('#retProj');if(sp)sp.onchange=()=>{st.retProj=sp.value;draw()};
+    const ss=$('#siteProj');if(ss)ss.onchange=()=>{st.siteProj=ss.value;draw()};
+  }
+  draw();
+}
+let raf=0;
+function draw(){
+  cancelAnimationFrame(raf);
+  raf=requestAnimationFrame(()=>{const l=$('#list');if(l){l.innerHTML=V[view].list();hydrate(l)}});
+}
+addEventListener('hashchange',route);
+
+/* ---------- actions ---------- */
+const find=(c,id)=>S[c].find(x=>x.id===id);
+$('#view').addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;
+  const a=b.dataset.a,id=b.dataset.id,k=b.dataset.k;
+  const need=()=>{if(!S.projects.length){toast('Add a project first under Projects');location.hash='#projects';return false}return true};
+  switch(a){
+    case 'exp':exporters[k]();break;
+    case 'cat':st.stockCat=k;draw();break;
+    case 'retSt':st.retStatus=k;draw();break;
+    case 'toolSt':st.toolStatus=k;draw();break;
+    case 'projSt':st.projStatus=k;draw();break;
+    case 'newItem':itemForm();break;
+    case 'cats':catManager();break;
+    case 'in':stockMove(find('items',id),'in');break;
+    case 'out':if(need())stockMove(find('items',id),'out');break;
+    case 'count':stockMove(find('items',id),'count');break;
+    case 'itemMore':{const it=find('items',id);menu(it.name,'',[{label:'History',fn:()=>itemHistory(it)},{label:'Edit item',fn:()=>itemForm(it)},{label:'Delete item',del:1,fn:()=>confirmDel(it.name,()=>db.doc('items/'+it.id).delete())}]);break}
+    case 'newRet':if(need())returnForm();break;
+    case 'retUse':returnIssue(find('returns',id));break;
+    case 'retMore':{const r=find('returns',id);menu(r.name,esc(pName(r.project)),[{label:'History',fn:()=>returnHistory(r)},{label:'Edit',fn:()=>returnForm(r)},{label:'Mark as scrapped',fn:()=>form('Scrap returned material',`<b>${esc(r.name)}</b>`,[withBy(),{k:'note',label:'Reason',req:true}],async v=>{needDb();await db.doc('returns/'+r.id).update({status:'used',qty:0});await logMove({type:'ret-out',retId:r.id,item:r.name,qty:num(r.qty),unit:r.unit,project:'',by:v.by,note:'Scrapped · '+v.note})},'Scrap')},{label:'Delete record',del:1,fn:()=>confirmDel(r.name,()=>db.doc('returns/'+r.id).delete())}]);break}
+    case 'newTool':toolForm();break;
+    case 'tOut':if(need())toolOut(find('tools',id));break;
+    case 'tIn':toolIn(find('tools',id));break;
+    case 'tAsg':toolAssign(find('tools',id));break;
+    case 'tMove':toolMove(find('tools',id));break;
+    case 'newEmp':empForm();break;
+    case 'tAsgAny':toolAssign();break;
+    case 'empEdit':empForm(find('emps',id));break;
+    case 'empAsg':toolAssign(null,id);break;
+    case 'empRet':empReturn(find('emps',id));break;
+    case 'empHist':empHistory(find('emps',id));break;
+    case 'empSt':st.empStatus=k;draw();break;
+    case 'tSvc':toolService(find('tools',id));break;
+    case 'toolMore':{const t=find('tools',id);menu(t.name,esc(t.tag||''),[{label:'History and service records',fn:()=>toolHistory(t)},{label:'Edit details',fn:()=>toolForm(t)},...(t.status!=='repair'?[{label:'Mark for repair',fn:()=>toolRepair(t)}]:[]),{label:'Delete tool',del:1,fn:()=>confirmDel(t.name,()=>db.doc('tools/'+t.id).delete())}]);break}
+    case 'newDir':if(need())directForm();break;
+    case 'dirEdit':directForm(find('direct',id));break;
+    case 'viewAtt':viewAtt(id,k);break;
+    case 'dirDel':{const d=find('direct',id);confirmDel(d.item,()=>db.doc('direct/'+d.id).delete());break}
+    case 'newProj':projectForm();break;
+    case 'projEdit':projectForm(find('projects',id));break;
+    case 'projView':projectDetail(find('projects',id));break;
+    case 'projRep':projectReport(find('projects',id));break;
+  }
+});
+$('#who').onclick=()=>{if(!profile)return;menu(profile.name||profile.email,esc(profile.email)+' · role: '+esc(role),[{label:'Change my name',fn:()=>form('Your name','Shown on every entry you make.',[{k:'name',label:'Name',req:true,val:profile.name}],async v=>{const {error}=await sb.from('profiles').update({name:v.name}).eq('id',profile.id);if(error)throw error;profile.name=v.name;me=v.name;showMe()})},{label:'Change password',fn:()=>form('Change password','',[{k:'pw',label:'New password (at least 8 characters)',type:'password',req:true}],async v=>{if(v.pw.length<8)throw 'Use at least 8 characters.';const {error}=await sb.auth.updateUser({password:v.pw});if(error)throw error.message})},{label:'Sign out',fn:async()=>{await sb.auth.signOut();location.reload()}}])};
+
+/* ---------- Supabase ---------- */
+const SB_URL='https://qfixismfugjhlwrxhwfx.supabase.co',SB_KEY='sb_publishable_4Q2rFKgluNomDodF7qTTPA_RhvW6A84';
+const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+let role='none',profile=null,started=false;
+const rid=()=>(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now()).replace(/-/g,'').slice(0,20);
+const dbErr=e=>({code:e&&e.code||'unavailable',message:e&&e.message||String(e)});
+function makeDb(){
+  const cache={};
+  const C=coll=>cache[coll]||(cache[coll]={map:new Map(),ready:false,subs:new Set(),loading:null});
+  const emit=coll=>C(coll).subs.forEach(f=>f());
+  const local=(coll,id,data)=>{const c=C(coll);if(!c.ready)return;if(data===null)c.map.delete(id);else c.map.set(id,data);emit(coll)};
+  const snapDoc=(id,data)=>({id,exists:data!=null,data:()=>data==null?undefined:data,metadata:{fromCache:false,hasPendingWrites:false}});
+  function load(coll){
+    const c=C(coll);if(c.loading)return c.loading;
+    c.loading=(async()=>{
+      const map=new Map();let from=0;
+      for(;;){const {data,error}=await sb.from('records').select('id,data').eq('coll',coll).range(from,from+999);if(error){c.loading=null;throw dbErr(error)}data.forEach(r=>map.set(r.id,r.data));if(data.length<1000)break;from+=1000}
+      c.map=map;c.ready=true;
+      sb.channel('rec-'+coll).on('postgres_changes',{event:'*',schema:'public',table:'records',filter:'coll=eq.'+coll},pl=>{if(pl.eventType==='DELETE'){if(pl.old&&pl.old.id)c.map.delete(pl.old.id)}else c.map.set(pl.new.id,pl.new.data);emit(coll)}).subscribe();
+      emit(coll);
+    })();
+    return c.loading;
+  }
+  const shape=(rows,filters,order,lim)=>{
+    for(const [f,op,v] of filters)rows=rows.filter(r=>op==='=='?r.d[f]===v:op==='!='?r.d[f]!==v:true);
+    if(order){const [f,dir]=order;rows.sort((a,b)=>{const x=a.d[f],y=b.d[f];const c=x==null?1:y==null?-1:x<y?-1:x>y?1:0;return dir==='desc'?-c:c})}else rows.sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
+    if(lim)rows=rows.slice(0,lim);
+    const docs=rows.map(r=>snapDoc(r.id,r.d));
+    return {docs,size:docs.length,empty:!docs.length,metadata:{fromCache:false,hasPendingWrites:false},docChanges:()=>[]};
+  };
+  function docRef(coll,id){
+    return {id,path:coll+'/'+id,
+      async get(){const c=C(coll);if(c.ready)return snapDoc(id,c.map.get(id));const {data,error}=await sb.from('records').select('data').eq('coll',coll).eq('id',id).maybeSingle();if(error)throw dbErr(error);return snapDoc(id,data?data.data:null)},
+      async set(data){const {error}=await sb.from('records').upsert({coll,id,data});if(error)throw dbErr(error);local(coll,id,JSON.parse(JSON.stringify(data)))},
+      async update(patch){const {error}=await sb.rpc('merge_record',{p_coll:coll,p_id:id,p_patch:patch});if(error)throw dbErr(error);const c=C(coll);if(c.ready&&c.map.has(id))local(coll,id,Object.assign({},c.map.get(id),JSON.parse(JSON.stringify(patch))))},
+      async delete(){const {error}=await sb.from('records').delete().eq('coll',coll).eq('id',id);if(error)throw dbErr(error);local(coll,id,null)},
+      onSnapshot(next,err){const c=C(coll);const f=()=>{try{next(snapDoc(id,c.map.get(id)))}catch(e){console.error(e)}};c.subs.add(f);if(c.ready)setTimeout(f,0);else load(coll).catch(e=>err&&err(e));return()=>c.subs.delete(f)}
+    };
+  }
+  function query(coll,filters,order,lim){
+    return {path:coll,
+      where:(f,op,v)=>query(coll,[...filters,[f,op,v]],order,lim),
+      orderBy:(f,dir)=>query(coll,filters,[f,dir||'asc'],lim),
+      limit:n=>query(coll,filters,order,n),
+      async get(){let q=sb.from('records').select('id,data').eq('coll',coll);for(const [f,op,v] of filters)if(op==='==')q=q.eq('data->>'+f,String(v));const {data,error}=await q.limit(10000);if(error)throw dbErr(error);return shape(data.map(r=>({id:r.id,d:r.data})),filters,order,lim)},
+      onSnapshot(next,err){const c=C(coll);const f=()=>{try{next(shape([...c.map.entries()].map(([id,d])=>({id,d})),filters,order,lim))}catch(e){console.error(e)}};c.subs.add(f);if(c.ready)setTimeout(f,0);else load(coll).catch(e=>err&&err(e));return()=>c.subs.delete(f)},
+      doc:id=>docRef(coll,id||rid()),
+      async add(data){const r=docRef(coll,rid());await r.set(data);return r}
+    };
+  }
+  return {collection:coll=>query(coll,[],null,0),doc:path=>{const a=path.split('/');return docRef(a.slice(0,-1).join('/'),a[a.length-1])}};
+}
+const urlCache=new Map();
+async function blobUrl(id){
+  const c=urlCache.get(id);if(c&&c.t>Date.now())return c.u;
+  const {data,error}=await sb.storage.from('inv-files').createSignedUrl(id,3600);if(error)throw error;
+  urlCache.set(id,{u:data.signedUrl,t:Date.now()+50*60e3});return data.signedUrl;
+}
+function hydrate(root){root.querySelectorAll('img[data-blob]:not([src])').forEach(img=>{blobUrl(img.dataset.blob).then(u=>{img.src=u}).catch(()=>{})})}
+const assetsApi={async upload(file,opt){const type=(opt&&opt.type)||file.type;const ext=type==='application/pdf'?'pdf':type==='image/png'?'png':type==='image/webp'?'webp':type==='image/gif'?'gif':'jpg';const path=new Date().getFullYear()+'/'+rid()+'.'+ext;const {error}=await sb.storage.from('inv-files').upload(path,file,{contentType:type,upsert:false});if(error)throw {code:'upstream_error',message:error.message};return {id:path,url:'',contentType:type,sizeBytes:file.size}}};
+const dlApi={async save({filename,data}){const b=data instanceof Blob?data:new Blob([data],{type:/\.csv$/.test(filename)?'text/csv;charset=utf-8':'application/octet-stream'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);return {status:'saved'}}};
+
+/* ---------- auth ---------- */
+const auth=$('#auth'),abox=$('#abox');
+function authView(mode,msg){
+  auth.hidden=false;
+  const signup=mode==='signup',reset=mode==='reset';
+  abox.innerHTML=`<h2>Pinnacle <i>warehouse</i></h2><p class="sub">${signup?'Create your account. The admin will approve it before you can use the app.':reset?'Enter your email and we will send a link to set a new password.':'Sign in to continue.'}</p>
+  <form id="af" novalidate>${signup?'<label class="fld"><span>Your name</span><input name="name" autocomplete="name" required></label>':''}
+  <label class="fld"><span>Email</span><input name="email" type="email" autocomplete="email" required></label>
+  ${reset?'':`<label class="fld"><span>Password${signup?' (at least 8 characters)':''}</span><input name="pw" type="password" autocomplete="${signup?'new-password':'current-password'}" required></label>`}
+  <div class="err" id="aerr">${esc(msg||'')}</div>
+  <div class="dacts" style="justify-content:stretch"><button class="btn pri" type="submit" style="flex:1">${signup?'Create account':reset?'Send link':'Sign in'}</button></div></form>
+  <p>${mode==='signin'?'<button class="linkbtn" data-m="signup" type="button">Create an account</button> · <button class="linkbtn" data-m="reset" type="button">Forgot password?</button>':'<button class="linkbtn" data-m="signin" type="button">Back to sign in</button>'}</p>`;
+  abox.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>authView(b.dataset.m));
+  const f=$('#af'),err=m=>{$('#aerr').textContent=m};
+  f.onsubmit=async e=>{e.preventDefault();const g=k=>{const el=f.querySelector('[name='+k+']');return el?el.value.trim():''};
+    const b=f.querySelector('[type=submit]');b.disabled=true;
+    try{
+      if(!g('email'))throw 'Enter your email.';
+      const redirectTo=location.origin+location.pathname;
+      if(reset){const {error}=await sb.auth.resetPasswordForEmail(g('email'),{redirectTo});if(error)throw error.message;err('');abox.querySelector('.sub').textContent='Check your email for the reset link.';b.disabled=false;return}
+      if(g('pw').length<(signup?8:1))throw signup?'Use at least 8 characters for the password.':'Enter your password.';
+      if(signup){if(!g('name'))throw 'Enter your name.';const {data,error}=await sb.auth.signUp({email:g('email'),password:g('pw'),options:{data:{name:g('name')},emailRedirectTo:redirectTo}});if(error)throw error.message;if(!data.session){authView('signin','Account created. Open the confirmation email we sent, then sign in here.');return}}
+      else{const {error}=await sb.auth.signInWithPassword({email:g('email'),password:g('pw')});if(error)throw error.message==='Invalid login credentials'?'Wrong email or password.':error.message}
+      await start();
+    }catch(x){b.disabled=false;err(typeof x==='string'?x:(x&&x.message)||'Something went wrong')}
+  };
+}
+function pendingView(){
+  auth.hidden=false;
+  abox.innerHTML=`<h2>Pinnacle <i>warehouse</i></h2><p>Your account <b>${esc(profile&&profile.email||'')}</b> is waiting for approval.</p><p class="sub">Ask the admin to open Users in the app and give you a role. Then press Check again.</p><div class="dacts"><button class="btn" id="so" type="button">Sign out</button><button class="btn pri" id="again" type="button">Check again</button></div>`;
+  $('#so').onclick=async()=>{await sb.auth.signOut();location.reload()};
+  $('#again').onclick=()=>location.reload();
+}
+
+/* ---------- users (admin) ---------- */
+const ROLES=[['pending','Pending (no access)'],['viewer','Viewer (read only)'],['storekeeper','Storekeeper (can enter)'],['admin','Admin (full control)']];
+let users=[];
+async function loadUsers(){const {data,error}=await sb.from('profiles').select('*').order('created_at');if(!error){users=data;draw()}}
+V.users={frame:()=>{loadUsers();return `<p class="sum">New people sign up on the login page with <b>Create an account</b>, then appear here as Pending. Give each one a role.</p><div id="list"></div>`},
+list(){
+  if(role!=='admin')return '<div class="empty">Only an admin can manage users.</div>';
+  return `<div class="list">${users.map(u=>`<div class="row urow"><div><div class="nm">${esc(u.name||'')}${u.id===profile.id?' <span class="tag">You</span>':''}</div><div class="mt">${esc(u.email||'')} · joined ${esc(fmtD((u.created_at||'').slice(0,10)))}</div></div><div><select data-uid="${esc(u.id)}" aria-label="Role">${ROLES.map(([k,l])=>`<option value="${k}"${u.role===k?' selected':''}>${l}</option>`).join('')}</select></div></div>`).join('')||'<div class="empty">No users yet.</div>'}</div>
+  <p class="sum" style="margin-top:12px">Viewer: sees everything, changes nothing. Storekeeper: all daily entries, cannot delete records or manage users. Admin: everything.</p>`;
+}};
+$('#view').addEventListener('change',async e=>{const s_=e.target.closest('select[data-uid]');if(!s_)return;const {error}=await sb.from('profiles').update({role:s_.value}).eq('id',s_.dataset.uid);if(error){toast('Not changed: '+error.message);loadUsers()}else{toast('Role updated');loadUsers()}});
+
+/* ---------- start ---------- */
+const COLS=['projects','items','returns','tools','direct','moves','toollog','emps'];
+async function start(){
+  if(started)return;
+  const {data:{user}}=await sb.auth.getUser();
+  if(!user){authView('signin');return}
+  const {data:p}=await sb.from('profiles').select('*').eq('id',user.id).maybeSingle();
+  profile=p;role=p?p.role:'none';
+  if(!['viewer','storekeeper','admin'].includes(role)){pendingView();return}
+  started=true;auth.hidden=true;
+  me=profile.name||profile.email;showMe();
+  document.body.dataset.role=role;$('#navUsers').hidden=role!=='admin';
+  db=makeDb();dl=dlApi;assets=role==='viewer'?null:assetsApi;
+  view='';route();
+  let timer=setTimeout(()=>{if(fresh.size<COLS.length)setStatus('Still loading. Check your internet connection.')},10000);
+  db.doc('settings/categories').onSnapshot(s=>{catDoc=s.exists?s.data():null;catReady=true;draw()},()=>{});
+  for(const c of COLS){
+    let qy=db.collection(c);
+    if(c==='moves'||c==='toollog')qy=qy.orderBy('at','desc').limit(500);
+    qy.onSnapshot(s=>{
+      S[c]=s.docs.map(d=>Object.assign({id:d.id},d.data()));
+      fresh.add(c);
+      if(fresh.size===COLS.length){clearTimeout(timer);setStatus('')}
+      draw();
+    },e=>{clearTimeout(timer);setStatus('Could not load data: '+(e&&e.message||'error')+'. Reload the page to try again.')});
+  }
+  if(role==='admin'){const {count}=await sb.from('profiles').select('id',{count:'exact',head:true}).eq('role','pending');if(count)setStatus(count+' new user'+(count>1?'s are':' is')+' waiting for approval. Open Users to give them a role.')}
+}
+sb.auth.onAuthStateChange((ev,session)=>{if(ev==='PASSWORD_RECOVERY'){setTimeout(()=>form('Set a new password','',[{k:'pw',label:'New password (at least 8 characters)',type:'password',req:true}],async v=>{if(v.pw.length<8)throw 'Use at least 8 characters.';const {error}=await sb.auth.updateUser({password:v.pw});if(error)throw error.message}),300)}});
+(async()=>{
+  setStatus('Connecting…');
+  const {data:{session}}=await sb.auth.getSession();
+  if(session)await start();else{setStatus('');authView('signin')}
+  if(location.hash.includes('access_token'))history.replaceState(null,'',location.pathname+'#home');
+})();
+}
+</script>
+</body>
+</html>
