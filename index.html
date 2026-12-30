@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Warehouse inventory</title>
 <meta name="theme-color" content="#1b374d">
-<meta name="build" content="20261230093333">
+<meta name="build" content="20261230094631">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Warehouse">
@@ -105,7 +105,7 @@ table.rep{border-collapse:collapse;width:100%;font-size:14px;margin-bottom:6px}
 .abox{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;width:min(420px,100%)}
 .abox h2{font-size:22px;margin:0 0 4px;text-align:center;color:var(--accink);font-weight:600}.abox h2 i{font-style:normal}.abox .logo{display:block;width:84px;height:auto;margin:0 auto 12px}.abox .logo path{fill:var(--accink)}
 .linkbtn{background:none;border:0;color:var(--accink);padding:8px 0;cursor:pointer;font-size:15px;text-decoration:underline}
-body[data-role=viewer] :is([data-a=newItem],[data-a=in],[data-a=out],[data-a=count],[data-a=newRet],[data-a=retUse],[data-a=newTool],[data-a=tOut],[data-a=tIn],[data-a=tSvc],[data-a=tAsg],[data-a=tMove],[data-a=newDir],[data-a=dirEdit],[data-a=dirDel],[data-a=newProj],[data-a=projEdit],[data-a=newEmp],[data-a=empEdit],[data-a=empAsg],[data-a=empRet],[data-a=tAsgAny],[data-a=cats],[data-a=newBuy],[data-a=buyEdit],[data-a=buyDel]){display:none}
+body[data-role=viewer] :is([data-a=newItem],[data-a=in],[data-a=out],[data-a=count],[data-a=newRet],[data-a=retUse],[data-a=newTool],[data-a=tOut],[data-a=tIn],[data-a=tSvc],[data-a=tAsg],[data-a=tMove],[data-a=newDir],[data-a=dirEdit],[data-a=dirDel],[data-a=newProj],[data-a=projEdit],[data-a=newEmp],[data-a=empEdit],[data-a=empAsg],[data-a=empRet],[data-a=tAsgAny],[data-a=cats],[data-a=newBuy],[data-a=buyEdit],[data-a=buyDel],[data-a=newInv],[data-a=invEdit]){display:none}
 body:not([data-role=admin]) :is([data-a=dirDel],[data-a=buyDel]){display:none}
 .urow select{min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:4px 8px;font-size:15px}
 .menu{display:grid;gap:8px}
@@ -122,6 +122,17 @@ body:not([data-role=admin]) :is([data-a=dirDel],[data-a=buyDel]){display:none}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:10px;background:var(--card)}.seg:empty{display:none}
 .seg button{border:0;background:none;padding:9px 18px;min-height:42px;cursor:pointer;font-weight:500}.seg button+button{border-left:1px solid var(--line)}.seg button[aria-pressed=true]{background:var(--acc);color:#fff}.seg small{opacity:.7;margin-left:4px}
 .ghead{font-size:15px;margin:14px 0 6px;color:var(--accink)}.list>.ghead:first-child{margin-top:0}
+.invgrid{display:grid;grid-template-columns:250px minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:760px){.invgrid{grid-template-columns:1fr}.invsum{order:2}}
+.invsum{position:sticky;top:0;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:14px;font-variant-numeric:tabular-nums}
+.invsum dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:6px 10px;font-size:14px}.invsum dt{color:var(--mute)}.invsum dd{margin:0;text-align:right}
+.invsum .gt{font-size:22px;font-weight:700;color:var(--accink);margin:10px 0 2px;text-align:right}.invsum .chk{margin-top:12px;font-size:14px}
+.iline{display:grid;grid-template-columns:28px minmax(0,2.4fr) minmax(0,1.3fr) minmax(0,.8fr) minmax(0,.8fr) minmax(0,1fr) minmax(0,.9fr) minmax(0,1.2fr) 32px;gap:8px;align-items:end;padding:10px 0;border-bottom:1px solid var(--line)}
+.iline .fld{margin:0}.iline .fld span{font-size:12px}.iline input,.iline select{min-height:40px}
+.iline .no{font-weight:700;color:var(--mute);padding-bottom:10px}.iline .lt{text-align:right;padding-bottom:4px;font-variant-numeric:tabular-nums}.iline .lt b{display:block}.iline .lt small{color:var(--mute);font-size:11px}
+.iline .rm{border:0;background:none;font-size:22px;color:var(--mute);cursor:pointer;padding-bottom:6px}.iline .newtag{font-size:11px;color:var(--accink)}
+.iline .ii-item{position:relative}.iline .ii-item .sug{position:absolute;left:0;right:0;z-index:5;box-shadow:0 8px 20px rgba(0,0,0,.15)}
+@media(max-width:900px){.iline{grid-template-columns:24px 1fr 1fr 32px}.iline .ii-item{grid-column:2/4}.iline .rm{grid-column:4;grid-row:1}.iline>.fld:not(.ii-item),.iline .lt{grid-column:auto}.iline .lt{grid-column:2/4}}
 .money{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.money b{display:block;font-size:17px}.money small{color:var(--mute);font-size:12px}
 table.rep td.n,table.rep th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}table.rep tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
 .chips button{min-height:40px;border-radius:999px;border:1px solid var(--line);background:var(--card);padding:6px 14px;cursor:pointer;font-size:14px}
@@ -133,7 +144,7 @@ table.rep td.n,table.rep th.n{text-align:right;font-variant-numeric:tabular-nums
 <header><div class="hw">
   <div class="top"><h1><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 111 161" class="hlogo" role="img" aria-label="Pinnacle Interiors"><path fill="#fff" d="M4.666 129.352v8.289h2.069c.025.756.021 1.46.004 2.196H.017v-2.177h1.9c.12-.455.13-17.777.013-18.311H0v-2.177c.164-.013.312-.036.459-.036 3.514 0 7.027-.011 10.54.008a5.5 5.5 0 0 1 1.608.239c.941.291 1.578.937 1.802 1.919.098.429.164.876.168 1.315.02 1.757.015 3.516.002 5.273a6 6 0 0 1-.115 1.118c-.245 1.234-1.176 2.114-2.433 2.306-.37.055-.747.085-1.121.083-1.876-.006-3.753-.026-5.627-.041h-.615zm-.008-2.271h1.334c1.552 0 3.104.004 4.656 0 .66 0 .984-.218 1.178-.843.094-.305.138-.634.143-.954.015-1.347.008-2.696.004-4.043 0-.205-.006-.412-.045-.611-.175-.922-.57-1.246-1.509-1.253q-2.636-.015-5.268-.023c-.162 0-.325.017-.493.025v7.702M31.02 137.714H32.7v2.071c-.342.102-5.316.136-6.033.032v-2.084h1.753v-10.641h-1.755v-2.177h.591c2.83 0 5.664-.004 8.494.006.423 0 .856.034 1.268.122 1.372.292 2.07 1.142 2.128 2.549.013.29.004.58.004.871v9.26h1.802v2.113H34.94c-.038-.683-.023-1.371-.009-2.107h1.723c.015-.209.038-.371.038-.536q.005-4.326 0-8.651c0-.203-.017-.41-.05-.611-.084-.487-.285-.681-.76-.76a1 1 0 0 0-.103-.01c-1.584-.03-3.168-.062-4.694-.09-.073.058-.088.066-.098.079s-.026.025-.03.04c-.015.067-.037.133-.037.199q-.002 4.967-.002 9.932c0 .086.011.171.024.254.004.032.03.06.075.139zM64.034 129.7h-2.399c-.02-.143-.049-.273-.051-.401-.007-.496 0-.991-.002-1.486-.02-1.915 1.076-2.75 2.67-2.846 1.497-.089 3.001-.032 4.502-.021.286.002.574.073.854.147 1.537.406 2.382 1.497 2.412 3.142.02 1.059.006 2.116.006 3.175v6.297000000000001h1.798v2.115c-.137.015-.267.041-.395.041-3.053 0-6.107.008-9.16-.009a4.9 4.9 0 0 1-1.357-.207c-.895-.267-1.424-.905-1.597-1.821a5.3 5.3 0 0 1-.081-.915q-.014-1.23 0-2.457c0-.237.019-.479.053-.713.167-1.157.83-1.892 1.966-2.137.38-.081.777-.115 1.166-.12 1.5-.023 3-.023 4.502-.036.2 0 .399-.019.625-.032.013-.194.03-.341.03-.491q.002-1.178 0-2.354v-.154c-.034-.997-.26-1.242-1.247-1.277a98 98 0 0 0-2.71-.051c-.238 0-.477.036-.712.075-.608.1-.817.326-.855.952-.022.339-.01.683-.013 1.025v.559zm5.516 3.851c-.346 0-.647-.005-.947 0-1.294.019-2.588.015-3.88.068-.742.03-.923.239-.953.982-.03.698-.011 1.396-.005 2.096 0 .117.037.235.052.352.044.35.247.555.589.611.25.04.506.079.758.079 1.31 0 2.623-.009 3.934-.017.145 0 .29-.028.454-.043v-4.128zM57.972 139.848H51.99c-.034-.687-.01-1.362-.015-2.109h1.701c.022-.201.047-.331.047-.461q.002-4.429 0-8.859c0-.102 0-.205-.01-.307-.067-.66-.308-.924-.972-.95-1.125-.045-2.252-.049-3.377-.066-.44-.006-.881 0-1.31 0-.111.397-.145 9.877-.039 10.613h1.74v2.079c-.39.103-5.443.122-6.043.022v-2.082h1.759v-10.626h-1.746v-2.143c.126-.013.256-.04.386-.04 2.97-.003 5.937-.013 8.906.008.486.004.99.09 1.453.239 1.05.338 1.612 1.095 1.689 2.201.017.254.015.512.015.768v9.574h1.8zM110.324 133.657h-8.285c-.03.107-.064.169-.064.233.002.939-.019 1.878.024 2.815.034.765.286 1.004 1.052 1.025.869.026 1.74 0 2.609 0 .409 0 .819.011 1.227-.006.679-.028.958-.299.999-.976.021-.337.004-.677.004-.997.425-.126 1.729-.151 2.41-.055.019.102.058.213.058.326-.004.53.008 1.061-.036 1.586-.101 1.14-.82 1.928-1.937 2.148a5.4 5.4 0 0 1-1.013.106c-1.621.011-3.241.02-4.861-.004a5 5 0 0 1-1.358-.205c-.875-.264-1.4-.881-1.558-1.786a5.3 5.3 0 0 1-.083-.916c-.007-3.021-.004-6.041 0-9.064 0-.22.023-.442.045-.661.117-1.172.824-1.832 1.902-2.141.307-.088.638-.133.958-.137 1.603-.021 3.206-.021 4.809-.03a4.2 4.2 0 0 1 1.55.28c.933.365 1.435 1.058 1.55 2.042q.037.33.036.664.003 2.612 0 5.224c0 .149-.019.299-.034.529zm-2.442-2.156v-3.477a.3.3 0 0 0-.005-.051c-.072-.5-.29-.728-.783-.799a5 5 0 0 0-.613-.04c-.903-.017-1.806-.039-2.708-.043a6 6 0 0 0-.914.073c-.608.089-.786.284-.858.888-.013.102-.026.202-.028.305a684 684 0 0 0-.002 2.865c0 .081.028.164.049.277h5.866zM87.047 124.95v4.517H84.84v-2.385c-.2-.019-.346-.046-.491-.046a317 317 0 0 0-3.38 0c-.253 0-.514.014-.761.066-.52.104-.754.378-.816.911-.023.203-.023.41-.023.613v7.836c.025.982.337 1.319 1.334 1.347.817.023 1.637-.013 2.457-.019.527-.005 1.054 0 1.646 0 .055-.747 0-1.441.038-2.169h2.218c.028 1.379.006 2.769.013 4.194-.16.02-.288.047-.419.047-2.269.003-4.538.011-6.807-.008a4.7 4.7 0 0 1-1.306-.203c-.9-.271-1.424-.907-1.574-1.831a6 6 0 0 1-.074-.97q-.009-4.429 0-8.858c0-.288.03-.579.062-.867.091-.854.548-1.451 1.308-1.827.45-.224.93-.35 1.428-.352 2.355-.017 4.71-.019 7.064-.028.083 0 .166.017.292.03zM94.453 137.707h1.92v2.077c-.349.107-6.078.13-6.678.019v-2.077h2.276v-18.417h-2.274v-2.086c.357-.109 3.809-.149 4.752-.047.013.75.004 1.509.007 2.269v18.259999999999998zM17.878 137.721h1.671c.134-.401.158-10.058.026-10.635h-1.706a20 20 0 0 1-.009-2.141h4.23c.012.22.033.434.033.647v12.114h2.212c.017.736.01 1.42.004 2.13h-6.464v-2.117zM45.27 155.709h-3.717c.042 1.059.098 2.038.666 2.899.506.768 1.298.73 1.737-.084.16-.294.241-.634.352-.956.05-.143.084-.29.137-.484l.813.228c-.096.909-.303 1.746-.817 2.472-.717 1.012-1.955 1.031-2.722.049-.45-.576-.685-1.253-.813-1.966-.333-1.885-.352-3.768.132-5.629.126-.487.34-.971.61-1.396.748-1.163 1.975-1.146 2.733.006.47.715.692 1.522.792 2.355.088.726.094 1.462.132 2.192.005.081-.019.162-.038.31zm-.846-1.418c-.056-.903-.115-1.733-.621-2.446-.419-.591-1.061-.632-1.495-.072-.565.73-.704 1.588-.678 2.518zM83.935 155.351c-.104.867-.181 1.819-.352 2.754-.087.476-.316.933-.534 1.372-.125.252-.333.479-.546.666-.64.568-1.456.538-2.07-.061-.453-.442-.703-1.004-.884-1.595-.331-1.072-.39-2.182-.385-3.289.005-1.04.041-2.088.374-3.085.154-.463.354-.933.632-1.33.756-1.084 1.938-1.067 2.709.002.459.636.7 1.369.809 2.133.113.775.16 1.558.247 2.429zm-.883.062c-.056-.696-.086-1.257-.15-1.814-.062-.545-.2-1.072-.484-1.548-.521-.877-1.311-.877-1.808.022-.177.322-.31.685-.385 1.045-.281 1.33-.264 2.673-.068 4.014.075.505.216.999.498 1.436.507.788 1.252.79 1.728-.023.195-.331.346-.711.415-1.087.13-.717.185-1.447.256-2.045zM110.221 152.827l-.738.186c-.116-.37-.188-.722-.331-1.042-.231-.519-.698-.704-1.228-.525a1 1 0 0 0-.309.171c-.515.429-.596 1.806.143 2.22.416.232.824.484 1.249.7.832.425 1.268 1.112 1.376 2.021.103.856.077 1.708-.252 2.519a3.2 3.2 0 0 1-.503.88c-.747.871-2.037.781-2.671-.178a3 3 0 0 1-.386-.83c-.143-.506-.231-1.027-.352-1.595l.822-.292c.038.169.061.295.098.418.102.359.173.733.324 1.07.182.403.525.615.986.598.466-.018.754-.274.931-.684.196-.454.211-.928.124-1.406-.062-.34-.273-.581-.572-.747-.389-.214-.773-.436-1.166-.641-.738-.384-1.144-1.003-1.278-1.808-.131-.781-.128-1.567.1-2.333.077-.258.186-.516.327-.747.582-.95 1.812-1.072 2.576-.256.15.16.28.35.369.548.239.534.34 1.102.361 1.749zM18.464 160.305h-.834c-.009-.19-.024-.369-.024-.548-.002-1.979.004-3.958-.008-5.935a8 8 0 0 0-.122-1.319 1.7 1.7 0 0 0-.277-.649c-.316-.465-.81-.516-1.23-.143a1.63 1.63 0 0 0-.544.963c-.094.57-.19 1.146-.199 1.722-.026 1.774-.01 3.548-.013 5.322v.585h-.74c-.116-.363-.15-9.345-.035-10.028.105-.011.218-.032.331-.035.098-.002.197.015.346.028v1.065l.096.024c.122-.214.235-.431.367-.636.284-.438.656-.741 1.217-.711.574.03.973.363 1.183.852.198.463.328.967.397 1.466.08.606.085 1.225.087 1.838.01 1.842.005 3.684.005 5.526v.619zM30.038 151.578c-.013.16-.035.309-.035.459v5.53c0 .171.011.342.022.513.047.683.121.757.832.8l.13 1.375c-.82.397-1.408.183-1.628-.628-.137-.501-.178-1.044-.182-1.567-.021-1.961-.01-3.925-.013-5.889v-.578c-.207-.028-.371-.052-.578-.079v-1.228l.578-.102v-.952c0-.256.037-.519-.006-.767-.122-.706.277-1.142.79-1.637.092.427.04.796.049 1.157.009.359 0 .717 0 1.076v1.14c.31.023.557.045.837.066v1.249l-.799.064zM2.78 146.387h.739c.117.418.121 13.463 0 13.924h-.733c-.126-.429-.134-13.44-.008-13.924zM58.036 152.043c-.724-.421-1.115-.305-1.309.44a8 8 0 0 0-.258 1.863c-.036 1.789-.02 3.58-.024 5.369v.58h-.828v-10.039h.724v1.07l.092.021c.053-.109.108-.218.155-.329.075-.17.133-.352.22-.516.4-.767 1.01-.538 1.388-.09.06.071.104.19.092.275-.069.434-.158.865-.252 1.352zM94.186 150.26h.672v1.125q.046.01.092.017.08-.203.164-.399c.09-.203.162-.414.28-.602.34-.542 1.072-.504 1.37.064a.4.4 0 0 1 .039.245c-.073.431-.156.858-.235 1.285-.075-.008-.111-.002-.137-.017-.597-.339-.918-.235-1.159.427-.254.696-.296 1.432-.303 2.167-.013 1.703-.006 3.409-.008 5.112v.604h-.756c-.113-.386-.135-9.454-.017-10.024zM106.171 117.031c-2.024.085-4.079-1.669-4.077-4.056 0-2.26 1.84-4.181 4.179-4.13a4.093 4.093 0 0 1 4.022 4.126c-.009 2.282-1.821 4.066-4.124 4.062zm3.674-4.06c.002-2.086-1.557-3.669-3.634-3.693-2.008-.021-3.68 1.646-3.678 3.672 0 2.002 1.631 3.663 3.631 3.669 1.924.006 3.736-1.518 3.681-3.648M68.131 150.262h.764v10.024h-.747c-.1-.372-.12-9.435-.02-10.024zM20.638 123.678c-.98.009-1.712-.687-1.716-1.631-.004-.917.76-1.712 1.659-1.726.956-.015 1.78.783 1.78 1.72 0 .922-.745 1.629-1.725 1.637zM68.915 148.321h-.837c-.026-.63-.013-1.251-.007-1.915h.83c.037.624.02 1.255.011 1.915z"/><path fill="#fff" d="M104.609 115.209v-4.683c.923-.013 1.823-.094 2.709.119.594.143.899.519.937 1.07q.062.871-.77 1.257c-.092.043-.184.081-.314.139.327.689.645 1.364.963 2.04-.63.201-.709.169-.967-.369q-.386-.803-.771-1.607h-1.099v2.032h-.688zm.703-2.557c.525 0 1.016.03 1.5-.009.47-.038.698-.296.726-.708.028-.434-.192-.745-.636-.854-.514-.128-1.035-.109-1.59-.066zM0 103.956h111V0c0 57.475-49.837 103.956-111 103.956"/></svg><span class="hsep"></span><span><i>Warehouse</i></span></h1><button class="who" id="who" type="button">Working as <b id="whoName">set your name</b></button></div>
   <nav id="nav">
-    <a href="#home">Home</a><a href="#stock">Stock</a><a href="#returns">Returns</a><a href="#tools">Tools</a><a href="#site">Site buys</a><a href="#buy">Purchases</a><a href="#projects">Projects</a><a href="#staff">Employees</a><a href="#users" id="navUsers" hidden>Users</a>
+    <a href="#home">Home</a><a href="#stock">Stock</a><a href="#returns">Returns</a><a href="#tools">Tools</a><a href="#site" class="mny">Site buys</a><a href="#buy" class="mny">Purchases</a><a href="#projects">Projects</a><a href="#staff">Employees</a><a href="#users" id="navUsers" hidden>Users</a>
   </nav>
 </div></header>
 <main>
@@ -159,7 +170,7 @@ const fmtD=s=>{const d=parseD(s);if(!d||isNaN(d))return '';return d.getDate()+' 
 const fmtT=iso=>{const d=new Date(iso);if(isNaN(d))return '';return d.getDate()+' '+MON[d.getMonth()]+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
 const daysBetween=(a,b)=>Math.round((parseD(b)-parseD(a))/864e5);
 
-const S={projects:[],items:[],returns:[],tools:[],direct:[],moves:[],toollog:[],emps:[],expenses:[]};
+const S={projects:[],items:[],returns:[],tools:[],direct:[],moves:[],toollog:[],emps:[],expenses:[],costs:[]};
 const fresh=new Set();
 let db=null,dl=null,assets=null,view='',canWrite=true;
 const st={q:{},stockCat:'',retProj:'',retStatus:'available',toolStatus:'',toolGroup:'',siteProj:'',projStatus:'active',buyProj:'',buySrc:''};
@@ -270,15 +281,29 @@ function readVat(v,req){
 }
 // cost of any purchase record; old site buys only had "amount"
 const costOf=d=>has(d.total)?{net:num(d.net),vat:num(d.vat),total:num(d.total)}:{net:num(d.amount),vat:0,total:num(d.amount)};
+/* prices are kept in the "costs" collection:
+   i_<itemId> latest unit price, m_<moveId> price charged on an issue, r_<returnId> value of a returned lot */
+const cost=id=>S.costs.find(c=>c.id===id);
+const tcost=x=>num(x.cost)||num((cost('t_'+x.id)||{}).cost);
+const ip=it=>{const c=it&&cost('i_'+it.id);return c&&num(c.rate)>0?c:{}};
+async function setCost(id,d){if(role==='viewer')return;await db.doc('costs/'+id).set(d)}
+const setPrice=(itemId,rate,pct)=>setCost('i_'+itemId,{k:'item',ref:itemId,rate:r2(num(rate)*10000)/10000,vatPct:num(pct)});
 // average unit price a project was charged for an item (falls back to the item's current price)
 async function chargedRate(projectId,itemId,name){
   const n=String(name||'').trim().toLowerCase();let q=0,v=0,pct=null;
-  try{const snap=await db.collection('moves').where('project','==',projectId).get();
-    for(const d of snap.docs){const m=d.data();if(!['out','ret-out'].includes(m.type))continue;if(!(itemId&&m.itemId===itemId)&&String(m.item||'').trim().toLowerCase()!==n)continue;if(!(num(m.rate)>0))continue;q+=num(m.qty);v+=num(m.qty)*num(m.rate);if(pct==null)pct=has(m.vatPct)?num(m.vatPct):VAT_PCT}}catch(e){}
+  for(const m of S.costs){if(m.k!=='move'||m.project!==projectId)continue;if(!(itemId&&m.itemId===itemId)&&String(m.item||'').trim().toLowerCase()!==n)continue;if(!(num(m.rate)>0))continue;q+=num(m.qty);v+=num(m.qty)*num(m.rate);if(pct==null)pct=has(m.vatPct)?num(m.vatPct):VAT_PCT}
   if(q>0)return {rate:r2(v/q*10000)/10000,pct:pct??VAT_PCT};
   return itemRate(itemId,name);
 }
-function itemRate(itemId,name){let it=itemId&&S.items.find(i=>i.id===itemId);if(!it){const n=String(name||'').trim().toLowerCase();it=S.items.find(i=>i.name.trim().toLowerCase()===n)}return it&&num(it.rate)>0?{rate:num(it.rate),pct:has(it.vatPct)?num(it.vatPct):VAT_PCT}:null}
+function itemRate(itemId,name){let it=itemId&&S.items.find(i=>i.id===itemId);if(!it){const n=String(name||'').trim().toLowerCase();it=S.items.find(i=>i.name.trim().toLowerCase()===n)}const c=ip(it);return num(c.rate)>0?{rate:num(c.rate),pct:has(c.vatPct)?num(c.vatPct):VAT_PCT}:null}
+const isOther=e=>e.kind!=='stock'&&e.kind!=='invoice';
+// everything bought straight for a site: single site buys plus lines of purchase invoices delivered to that site
+function siteLines(pid){
+  const out=S.direct.filter(d=>!pid||d.project===pid).map(d=>Object.assign({_src:'direct'},d));
+  for(const e of S.expenses){if(e.kind!=='invoice'||e.dest==='stock'||(pid&&e.dest!==pid))continue;
+    (e.lines||[]).forEach((l,i)=>out.push({_src:'invoice',invId:e.id,id:e.id+'#'+i,date:e.date,project:e.dest,item:l.item,category:l.category,qty:l.qty,unit:l.unit,supplier:e.supplier,supContact:e.supContact,ref:e.inv,lpo:e.lpo,net:l.net,vatPct:l.vatPct,vat:l.vat,total:l.total,dn:e.files,by:e.by,note:e.note}))}
+  return out;
+}
 const sumCost=list=>list.reduce((a,d)=>{const c=costOf(d);a.net+=c.net;a.vat+=c.vat;a.total+=c.total;return a},{net:0,vat:0,total:0});
 const EXP_TYPES=['Materials','Tools and equipment','Equipment rental','Transport and delivery','Labour / manpower','Subcontractor','Food and accommodation','Fuel','Permits and fees','Office and admin','Other'];
 const PAY=['Cash','Petty cash','Card','Bank transfer','Cheque','Credit (on account)'];
@@ -303,8 +328,8 @@ const now=()=>new Date().toISOString();
 let curDate='';
 const opDate=()=>curDate||today();
 const opAt=()=>{if(!curDate||curDate===today())return now();const d=parseD(curDate),n=new Date();d.setHours(n.getHours(),n.getMinutes(),n.getSeconds());return d.toISOString()};
-async function logMove(m){await db.collection('moves').add(Object.assign({at:opAt()},m))}
-async function logTool(m){await db.collection('toollog').add(Object.assign({at:opAt()},m))}
+async function logMove(m){return await db.collection('moves').add(Object.assign({at:opAt()},m))}
+async function logTool(m){return await db.collection('toollog').add(Object.assign({at:opAt()},m))}
 
 /* ---------- stock ---------- */
 const CATS=['Safety','Cleaning','Painting','Wall finishes','Flooring','Sanitaryware','Plumbing','Electrical','Networking','Ceiling','Furniture'];
@@ -341,7 +366,7 @@ function itemForm(it){
     {k:'unit',label:'Unit',req:true,half:true,val:(it&&it.unit)||'pcs',list:'dl_unit'},
     {k:'min',label:'Alert when at or below',type:'number',half:true,val:it?it.min:''},
     {k:'loc',label:'Rack / location',half:true,val:it&&it.loc},
-    {k:'rate',label:'Unit cost excl. VAT (AED), for project cost',type:'number',half:true,val:it&&it.rate?fmtN(it.rate):''},
+    {k:'rate',label:'Unit cost excl. VAT (AED), for project cost',type:'number',half:true,val:it&&ip(it).rate?fmtN(ip(it).rate):''},
     ...(it?[]:[{k:'qty',label:'Opening stock',type:'number',half:true,val:''}])
   ],async v=>{
     needDb();
@@ -349,9 +374,9 @@ function itemForm(it){
     if(cat==='__new'){if(!v.catNew)throw 'Type the new category name.';const ex=cats.find(c=>c.toLowerCase()===v.catNew.toLowerCase());cat=ex||await addCat(v.catNew)}
     const dup=S.items.find(i=>i.id!==(it&&it.id)&&i.name.trim().toLowerCase()===v.name.toLowerCase());
     if(dup)throw `"${dup.name}" is already in the list. Use Count or Stock in on that item instead.`;
-    const d={name:v.name,category:cat,unit:v.unit,min:num(v.min),loc:v.loc,rate:v.rate===''?null:r2(num(v.rate)*10000)/10000};
-    if(it){await db.doc('items/'+it.id).update(d)}
-    else{d.qty=num(v.qty);d.counted=v.qty!=='';d.created=now();const r=await db.collection('items').add(d);if(v.qty!=='')await logMove({type:'count',itemId:r.id,item:d.name,qty:d.qty,unit:d.unit,by:me,note:'Opening stock'})}
+    const d={name:v.name,category:cat,unit:v.unit,min:num(v.min),loc:v.loc};
+    if(it){await db.doc('items/'+it.id).update(d);if(v.rate!=='')await setPrice(it.id,v.rate,has(ip(it).vatPct)?ip(it).vatPct:VAT_PCT)}
+    else{d.qty=num(v.qty);d.counted=v.qty!=='';d.created=now();const r=await db.collection('items').add(d);if(v.rate!=='')await setPrice(r.id,v.rate,VAT_PCT);if(v.qty!=='')await logMove({type:'count',itemId:r.id,item:d.name,qty:d.qty,unit:d.unit,by:me,note:'Opening stock'})}
   },null,frm=>{
     const cs=frm.querySelector('[name=category]'),cn=frm.querySelector('[name=catNew]'),cl=cn.closest('.fld');
     const showNew=()=>{const on=cs.value==='__new';cl.style.display=on?'block':'none';if(on)cn.focus()};
@@ -380,8 +405,8 @@ function stockMove(it,type){
     withBy(),
     {k:'supplier',label:'Supplier',half:true,ph:'Start typing to search'},
     {k:'inv',label:'Invoice / DN no.',half:true},
-    {k:'rate',label:'Unit price excl. VAT (AED)',type:'number',half:true,val:it.rate?fmtN(it.rate):''},
-    ...vatFields({vatPct:has(it.vatPct)?it.vatPct:VAT_PCT}),
+    {k:'rate',label:'Unit price excl. VAT (AED)',type:'number',half:true,val:ip(it).rate?fmtN(ip(it).rate):''},
+    ...vatFields({vatPct:has(ip(it).vatPct)?ip(it).vatPct:VAT_PCT}),
     {k:'note',label:'Note'}
   ]:type==='out'?[
     {k:'qty',label:'Quantity issued ('+(it.unit||'')+')',type:'number',req:true,half:true},
@@ -396,7 +421,7 @@ function stockMove(it,type){
     {k:'note',label:'Note'}
   ];
   const title=type==='in'?'Stock in':type==='out'?'Issue to site':'Stock count';
-  const sub=type==='count'?(it.counted?`<b>${esc(it.name)}</b> · the app expects <b>${esc(fmtN(cur))} ${esc(it.unit||'')}</b>. Count what is physically on the shelf. Any shortage or excess is recorded with a reason.<br><span id="diff"></span>`:`<b>${esc(it.name)}</b> · first count. Enter what is on the shelf now; this becomes the opening stock.`):`<b>${esc(it.name)}</b> · now ${esc(fmtN(cur))} ${esc(it.unit||'')}`+(type==='out'?(num(it.rate)>0?` · charged to the project at <b>${esc(aed(it.rate))}</b> per ${esc(it.unit||'unit')} excl. VAT`:' · <span class="tag warn">no unit price yet</span> add it under Edit item so this issue is costed'):'');
+  const sub=type==='count'?(it.counted?`<b>${esc(it.name)}</b> · the app expects <b>${esc(fmtN(cur))} ${esc(it.unit||'')}</b>. Count what is physically on the shelf. Any shortage or excess is recorded with a reason.<br><span id="diff"></span>`:`<b>${esc(it.name)}</b> · first count. Enter what is on the shelf now; this becomes the opening stock.`):`<b>${esc(it.name)}</b> · now ${esc(fmtN(cur))} ${esc(it.unit||'')}`+(type==='out'?(num(ip(it).rate)>0?` · charged to the project at <b>${esc(aed(ip(it).rate))}</b> per ${esc(it.unit||'unit')} excl. VAT`:' · <span class="tag warn">no unit price yet</span> add it under Edit item so this issue is costed'):'');
   form(title,sub,f,async v=>{
     needDb();rememberBy(v.by);
     const q=num(v.qty);if(type!=='count'&&q<=0)throw 'Enter a quantity above zero.';
@@ -412,17 +437,18 @@ function stockMove(it,type){
         if(diff&&v.reason==='Other'&&!v.note)throw 'Add a note explaining the difference.';}
     }
     const upd={qty:nq,counted:true,lastMove:now()};
-    if(type==='out'){const r=itemRate(it.id,it.name);if(r){m.rate=r.rate;m.vatPct=r.pct;m.value=r2(q*r.rate)}}
+    const pr=type==='out'?itemRate(it.id,it.name):null;
     if(type==='in'){
       const c=readVat(v);
       m.supplier=v.supplier;m.inv=v.inv;
       if(has(c.total)){
-        Object.assign(m,c);upd.rate=r2(c.net/q*10000)/10000;upd.vatPct=c.vatPct;
-        await db.collection('expenses').add({kind:'stock',date:v.odate||today(),itemId:it.id,item:it.name,category:it.category||'',qty:q,unit:it.unit||'',supplier:v.supplier,inv:v.inv,rate:upd.rate,...c,project:'',type:'Materials',by:v.by,note:v.note,created:now()});
+        const rate=r2(c.net/q*10000)/10000;await setPrice(it.id,rate,c.vatPct);
+        await db.collection('expenses').add({kind:'stock',date:v.odate||today(),itemId:it.id,item:it.name,category:it.category||'',qty:q,unit:it.unit||'',supplier:v.supplier,inv:v.inv,rate,...c,project:'',type:'Materials',by:v.by,note:v.note,created:now()});
       }
     }
     await db.doc('items/'+it.id).update(upd);
-    await logMove(m);
+    const mref=await logMove(m);
+    if(pr)await setCost('m_'+mref.id,{k:'move',project:m.project,itemId:it.id,item:it.name,qty:q,rate:pr.rate,vatPct:pr.pct});
   },type==='in'?'Add to stock':type==='out'?'Issue':'Save count',type==='in'?frm=>{
     const h=vatHook(frm),qi=frm.querySelector('[name=qty]'),ri=frm.querySelector('[name=rate]');
     const fromRate=()=>{if(ri.value!==''&&qi.value!==''){h.net.value=fmtN(r2(num(ri.value)*num(qi.value)));h.fromNet()}};
@@ -484,9 +510,9 @@ function returnForm(r){
     const linked=S.items.find(i=>i.name.trim().toLowerCase()===v.name.toLowerCase());
     const d={name:v.name,photo,itemId:linked?linked.id:'',project:v.project,qty:num(v.qty),unit:v.unit,category:cat,cond:v.cond,loc:v.loc,keep:v.keep,note:v.note};
     if(num(v.qty)<=0)throw 'Enter a quantity above zero.';
-    if(!r||r.project!==d.project||!has(r.rate)){const cr=await chargedRate(d.project,d.itemId,d.name);if(cr){d.rate=cr.rate;d.vatPct=cr.pct}}
-    if(r){d.status=d.qty>0?'available':'used';await db.doc('returns/'+r.id).update(d)}
-    else{rememberBy(v.by);d.status='available';d.date=opDate();d.by=v.by;d.created=now();const ref=await db.collection('returns').add(d);await logMove({type:'ret-in',retId:ref.id,itemId:d.itemId,item:d.name,category:cat,qty:d.qty,unit:d.unit,project:d.project,by:v.by,note:d.cond})}
+    const lotC=!r||r.project!==d.project||!cost('r_'+r.id)?await chargedRate(d.project,d.itemId,d.name):null;
+    if(r){d.status=d.qty>0?'available':'used';await db.doc('returns/'+r.id).update(d);if(lotC)await setCost('r_'+r.id,{k:'ret',ref:r.id,rate:lotC.rate,vatPct:lotC.pct})}
+    else{rememberBy(v.by);d.status='available';d.date=opDate();d.by=v.by;d.created=now();const ref=await db.collection('returns').add(d);if(lotC)await setCost('r_'+ref.id,{k:'ret',ref:ref.id,rate:lotC.rate,vatPct:lotC.pct});await logMove({type:'ret-in',retId:ref.id,itemId:d.itemId,item:d.name,category:cat,qty:d.qty,unit:d.unit,project:d.project,by:v.by,note:d.cond})}
   },null,frm=>{
     catHook(frm);
     if(!assets){const f=frm.querySelector('[name=photo]');if(f){f.disabled=true;f.closest('.fld').querySelector('span').textContent='Photo of item: not available for your access level'}}
@@ -525,8 +551,9 @@ function returnIssue(r){
     if(q>cur)throw `Only ${fmtN(cur)} ${r.unit||''} left.`;
     const left=cur-q;
     await db.doc('returns/'+r.id).update({qty:left,status:left>0?'available':'used',lastMove:now()});
-    const rr=num(r.rate)>0?{rate:num(r.rate),pct:has(r.vatPct)?num(r.vatPct):VAT_PCT}:itemRate(r.itemId,r.name);
-    await logMove({type:'ret-out',retId:r.id,itemId:r.itemId||'',item:r.name,...(rr?{rate:rr.rate,vatPct:rr.pct,value:r2(q*rr.rate)}:{}),qty:q,unit:r.unit,project:v.project,from:r.project,taker:v.taker,by:v.by,note:[v.purpose,v.note].filter(Boolean).join(' · ')});
+    const lc=cost('r_'+r.id),rr=lc&&num(lc.rate)>0?{rate:num(lc.rate),pct:has(lc.vatPct)?num(lc.vatPct):VAT_PCT}:itemRate(r.itemId,r.name);
+    const mref=await logMove({type:'ret-out',retId:r.id,itemId:r.itemId||'',item:r.name,qty:q,unit:r.unit,project:v.project,from:r.project,taker:v.taker,by:v.by,note:[v.purpose,v.note].filter(Boolean).join(' · ')});
+    if(rr&&v.project)await setCost('m_'+mref.id,{k:'move',project:v.project,itemId:r.itemId||'',item:r.name,qty:q,rate:rr.rate,vatPct:rr.pct});
   },'Take out');
 }
 function returnHistory(r){
@@ -639,7 +666,7 @@ function toolService(t){
     if(v.after!=='repair')d.lastSvc=v.date;
     if(t.status==='site'||t.status==='person'){d.project='';d.holder='';d.emp=''}
     await db.doc('tools/'+t.id).update(d);
-    await logTool({toolId:t.id,tool:t.name,type:'service',svc:v.kind,date:v.date,vendor:v.vendor,cost:num(v.cost),by:me,note:v.note});
+    const lref=await logTool({toolId:t.id,tool:t.name,type:'service',svc:v.kind,date:v.date,vendor:v.vendor,by:me,note:v.note});if(num(v.cost))await setCost('t_'+lref.id,{k:'tool',toolId:t.id,cost:num(v.cost)});
   });
 }
 function toolRepair(t){
@@ -695,12 +722,12 @@ function empReturn(e){
 }
 const TL={out:'Sent to site',in:'Returned',service:'Service',repair:'Fault reported',assign:'Assigned to employee',move:'Moved to site'};
 function toolLine(x){
-  return `<div><b>${esc(x.type==='service'?(x.svc||'Service'):TL[x.type]||x.type)}</b>${x.from?' · from '+esc(pName(x.from))+' to':''}${x.project?' · '+esc(pName(x.project)):''}${x.person?' · '+esc(x.person):''}${x.cost?' · AED '+esc(fmtN(x.cost)):''}<br><em>${esc(x.date?fmtD(x.date):fmtT(x.at))}${x.by?' · '+esc(x.by):''}${x.vendor?' · '+esc(x.vendor):''}${x.note?' · '+esc(x.note):''}</em></div>`;
+  return `<div><b>${esc(x.type==='service'?(x.svc||'Service'):TL[x.type]||x.type)}</b>${x.from?' · from '+esc(pName(x.from))+' to':''}${x.project?' · '+esc(pName(x.project)):''}${x.person?' · '+esc(x.person):''}${tcost(x)?' · AED '+esc(fmtN(tcost(x))):''}<br><em>${esc(x.date?fmtD(x.date):fmtT(x.at))}${x.by?' · '+esc(x.by):''}${x.vendor?' · '+esc(x.vendor):''}${x.note?' · '+esc(x.note):''}</em></div>`;
 }
 function toolHistory(t){
   const m=S.toollog.filter(x=>x.toolId===t.id);
   const due=toolDue(t);
-  const cost=m.filter(x=>x.type==='service').reduce((a,x)=>a+num(x.cost),0);
+  const cost=m.filter(x=>x.type==='service').reduce((a,x)=>a+tcost(x),0);
   info(t.name,`<p class="sub">${esc(t.kind||'')}${t.tag?' · '+esc(t.tag):''}${t.serial?' · S/N '+esc(t.serial):''}${due?' · next service '+esc(fmtD(due.next)):''}${cost?' · service spend AED '+esc(fmtN(cost)):''}</p><div class="hist">${m.length?m.map(toolLine).join(''):'<div><em>No history yet.</em></div>'}</div>`);
 }
 const TS={store:['In store','ok'],site:['On site','acc'],person:['With employee','acc'],repair:['Under repair','bad'],retired:['Retired','']};
@@ -814,7 +841,7 @@ async function projectReport(p){
     if(m.type==='out')a.out+=num(m.qty);else if(m.type==='ret-out')a.fromRet+=num(m.qty);else a.ret+=num(m.qty);
   }
   const rows=Object.values(agg).map(a=>Object.assign(a,{net:a.out+a.fromRet-a.ret})).sort((a,b)=>String(a.category).localeCompare(String(b.category))||String(a.item).localeCompare(String(b.item)));
-  const dir=S.direct.filter(d=>d.project===p.id).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+  const dir=siteLines(p.id).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
   const dirAmt=sumCost(dir).total;
   const inStore=S.returns.filter(r=>r.project===p.id&&(r.status||'available')==='available');
   const tools=S.tools.filter(t=>(t.status==='site'||t.status==='person')&&t.project===p.id);
@@ -845,10 +872,10 @@ function projectDetail(p){
   const out=S.moves.filter(m=>m.project===p.id&&(m.type==='out'||m.type==='ret-out'));
   const ret=S.returns.filter(r=>r.project===p.id&&r.status==='available');
   const tools=S.tools.filter(t=>t.status==='site'&&t.project===p.id);
-  const dir=S.direct.filter(d=>d.project===p.id).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  const dir=siteLines(p.id).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
   const amt=sumCost(dir).total;
-  const ex=S.expenses.filter(e=>e.kind!=='stock'&&e.project===p.id),exAmt=sumCost(ex).total;
-  info((p.code?p.code+' · ':'')+p.name,`<p class="sub">${[p.loc,p.client,p.pm?'In-charge: '+p.pm:'',p.eng?'Engineer: '+p.eng:'',p.engPhone,p.engEmail].filter(Boolean).map(esc).join(' · ')}</p><p class="sum">Purchases charged to this project: <b>${esc(aed(amt+exAmt))}</b> incl. VAT (site deliveries ${esc(aed(amt))}, other ${esc(aed(exAmt))}). Open the report for the full cost including warehouse material.</p><p><button class="btn pri" type="button" id="toRep">Cost, usage and returns report</button></p><div class="dsec">
+  const ex=S.expenses.filter(e=>isOther(e)&&e.project===p.id),exAmt=sumCost(ex).total;
+  info((p.code?p.code+' · ':'')+p.name,`<p class="sub">${[p.loc,p.client,p.pm?'In-charge: '+p.pm:'',p.eng?'Engineer: '+p.eng:'',p.engPhone,p.engEmail].filter(Boolean).map(esc).join(' · ')}</p><p class="sum moneyonly">Purchases charged to this project: <b>${esc(aed(amt+exAmt))}</b> incl. VAT (site deliveries ${esc(aed(amt))}, other ${esc(aed(exAmt))}). Open the report for the full cost including warehouse material.</p><p><button class="btn pri" type="button" id="toRep">Cost, usage and returns report</button></p><div class="dsec">
   <h4>Tools on this site (${tools.length})</h4><div class="hist">${tools.map(t=>`<div><b>${esc(t.name)}</b>${t.tag?' · '+esc(t.tag):''}<br><em>with ${esc(t.holder||'—')} since ${esc(fmtD(t.since))}</em></div>`).join('')||'<div><em>None</em></div>'}</div>
   <h4>Returned material in warehouse (${ret.length})</h4><div class="hist">${ret.map(r=>`<div><b>${esc(r.name)}</b> · ${esc(fmtN(r.qty))} ${esc(r.unit||'')}<br><em>${esc(r.cond||'')}${r.loc?' · '+esc(r.loc):''}</em></div>`).join('')||'<div><em>None</em></div>'}</div>
   <h4>Issued from warehouse (${out.length})</h4><div class="hist">${out.map(m=>`<div><b>${esc(m.item)}</b> · ${esc(fmtN(m.qty))} ${esc(m.unit||'')}<br><em>${esc(fmtT(m.at))}${m.type==='ret-out'?' · from returns':''}${m.taker?' · '+esc(m.taker):''}</em></div>`).join('')||'<div><em>None in recent history</em></div>'}</div>
@@ -899,7 +926,7 @@ V.home={frame:()=>`<div id="list"></div>`,list(){
   <section><h2>Recent activity</h2><div class="list feed">${feed.map(f=>`<div class="row"><div class="d">${esc(fmtT(f.at))}</div><div>${f.h}${f.by?`<div class="mt">${esc(f.by)}</div>`:''}</div></div>`).join('')||'<div class="empty">No activity yet.</div>'}</div></section>
   </div></div>`;
 }};
-V.stock={frame:()=>`<div class="bar"><input type="search" id="q" placeholder="Search stock items" aria-label="Search stock items"><button class="btn pri" data-a="newItem" type="button">New item</button><button class="btn" data-a="cats" type="button">Categories</button><button class="btn" data-a="exp" data-k="stock" type="button">Export</button><button class="btn" data-a="exp" data-k="moves" type="button">Movements</button></div><div class="chips" id="chips"></div><div id="list"></div>`,
+V.stock={frame:()=>`<div class="bar"><input type="search" id="q" placeholder="Search stock items" aria-label="Search stock items"><button class="btn pri" data-a="newInv" data-k="stock" type="button">Purchase invoice</button><button class="btn" data-a="newItem" type="button">New item</button><button class="btn" data-a="cats" type="button">Categories</button><button class="btn" data-a="exp" data-k="stock" type="button">Export</button><button class="btn" data-a="exp" data-k="moves" type="button">Movements</button></div><div class="chips" id="chips"></div><div id="list"></div>`,
 list(){
   const used=new Set(S.items.map(i=>i.category||'Other'));
   const CL=getCats();const cats=[...CL.filter(c=>used.has(c)),...[...used].filter(c=>!CL.includes(c)).sort()];
@@ -928,13 +955,13 @@ list(){
   let lastG='';
   return `<div class="list">${rows.map(t=>{const [sl,sc]=TS[t.status]||[t.status,''];const g=toolGroup(t),gh=!st.toolGroup&&g!==lastG?`<h3 class="ghead">${g==='equip'?'Equipment':'Tools'}</h3>`:'';lastG=g;const d=toolDue(t);return `${gh}<div class="row"><div><div class="nm">${esc(t.name)}</div><div class="mt"><span class="tag ${sc}">${esc(sl)}</span>${t.status==='site'?esc(pName(t.project))+(t.holder?' · responsible: '+esc(t.holder):'')+' · since '+esc(fmtD(t.since))+(t.due?(t.due<today()?` · <span class="tag bad">return overdue ${esc(fmtD(t.due))}</span>`:' · return by '+esc(fmtD(t.due))):'')+' · ':t.status==='person'?esc(t.holder||empName(t.emp))+(t.project?' · '+esc(pName(t.project)):'')+' · since '+esc(fmtD(t.since))+' · ':''}${esc(t.kind||'')}${t.tag?' · '+esc(t.tag):''}${d?` · <span class="tag ${d.days<0?'bad':d.days<=14?'warn':''}">${d.days<0?'Service overdue':'Service '+esc(fmtD(d.next))}</span>`:''}</div></div><div class="acts">${t.status==='store'?`<button class="btn sm pri" data-a="tOut" data-id="${esc(t.id)}" type="button">Send to site</button><button class="btn sm" data-a="tAsg" data-id="${esc(t.id)}" type="button">Assign to employee</button>`:t.status==='site'?`<button class="btn sm pri" data-a="tIn" data-id="${esc(t.id)}" type="button">Return to warehouse</button><button class="btn sm" data-a="tMove" data-id="${esc(t.id)}" type="button">Move to other site</button>`:t.status==='person'?`<button class="btn sm pri" data-a="tIn" data-id="${esc(t.id)}" type="button">Return to warehouse</button>`:''}<button class="btn sm" data-a="tSvc" data-id="${esc(t.id)}" type="button">Log service</button><button class="btn sm" data-a="toolMore" data-id="${esc(t.id)}" type="button">More</button></div></div>`}).join('')||`<div class="empty">${S.tools.length?'No tools match.':'No tools yet. Add them with New tool.'}</div>`}</div>`;
 }};
-V.site={frame:()=>`<div class="bar"><input type="search" id="q" placeholder="Search material, supplier, LPO" aria-label="Search site deliveries"><select id="siteProj" aria-label="Filter by project"></select><button class="btn pri" data-a="newDir" type="button">Add delivery</button><button class="btn" data-a="exp" data-k="site" type="button">Export</button></div><div id="list"></div>`,
+V.site={frame:()=>`<div class="bar"><input type="search" id="q" placeholder="Search material, supplier, LPO" aria-label="Search site deliveries"><select id="siteProj" aria-label="Filter by project"></select><button class="btn pri" data-a="newInv" data-k="site" type="button">Purchase invoice</button><button class="btn" data-a="newDir" type="button">Add one delivery</button><button class="btn" data-a="exp" data-k="site" type="button">Export</button></div><div id="list"></div>`,
 list(){
   fillSel('#siteProj',[['','All projects'],...projOpts(true)],st.siteProj);
   const q=st.q.site||'';
-  const rows=S.direct.filter(d=>match(q,d.item,d.supplier,d.ref,d.recv,d.note,pName(d.project))&&(!st.siteProj||d.project===st.siteProj)).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  const rows=siteLines().filter(d=>match(q,d.item,d.supplier,d.ref,d.recv,d.note,pName(d.project))&&(!st.siteProj||d.project===st.siteProj)).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
   const amt=sumCost(rows);
-  return `${rows.length?`<p class="sum"><b>${rows.length}</b> deliveries${amt.total?` · <b>${esc(aed(amt.total))}</b> incl. VAT (${esc(aed(amt.net))} + VAT ${esc(aed(amt.vat))})`:''}</p>`:''}<div class="list">${rows.map(d=>`<div class="row"><div><div class="nm">${esc(d.item)}</div><div class="mt"><span class="tag acc">${esc(pName(d.project))}</span>${esc(fmtD(d.date))}${d.category?' · '+esc(d.category):''}${d.supplier?' · '+esc(d.supplier):''}${d.supContact?' ('+esc(d.supContact)+')':''}${d.ref?' · DN '+esc(d.ref):''}${d.lpo?' · LPO '+esc(d.lpo):''}${d.recv?' · recd. '+esc(d.recv):''}${costOf(d).total?' · '+esc(aed(costOf(d).total))+' incl. VAT':''}${d.dn&&d.dn.length?'':' · <span class="tag warn">No DN attached</span>'}</div></div><div class="q">${esc(fmtN(d.qty))}<small>${esc(d.unit||'')}</small></div><div class="acts">${attLinks(d.dn)}<button class="btn sm" data-a="dirEdit" data-id="${esc(d.id)}" type="button">Edit</button><button class="btn sm" data-a="dirDel" data-id="${esc(d.id)}" type="button">Delete</button></div></div>`).join('')||`<div class="empty">${S.direct.length?'Nothing matches.':'No direct-to-site purchases recorded yet.'}</div>`}</div>`;
+  return `${rows.length?`<p class="sum"><b>${rows.length}</b> deliveries${amt.total?` · <b>${esc(aed(amt.total))}</b> incl. VAT (${esc(aed(amt.net))} + VAT ${esc(aed(amt.vat))})`:''}</p>`:''}<div class="list">${rows.map(d=>`<div class="row"><div><div class="nm">${esc(d.item)}</div><div class="mt"><span class="tag acc">${esc(pName(d.project))}</span>${esc(fmtD(d.date))}${d.category?' · '+esc(d.category):''}${d.supplier?' · '+esc(d.supplier):''}${d.supContact?' ('+esc(d.supContact)+')':''}${d.ref?' · DN '+esc(d.ref):''}${d.lpo?' · LPO '+esc(d.lpo):''}${d.recv?' · recd. '+esc(d.recv):''}${costOf(d).total?' · '+esc(aed(costOf(d).total))+' incl. VAT':''}${d.dn&&d.dn.length?'':' · <span class="tag warn">No DN attached</span>'}</div></div><div class="q">${esc(fmtN(d.qty))}<small>${esc(d.unit||'')}</small></div><div class="acts">${attLinks(d.dn)}${d._src==='invoice'?`<button class="btn sm" data-a="invView" data-id="${esc(d.invId)}" type="button">Invoice ${esc(d.ref||'')}</button>`:`<button class="btn sm" data-a="dirEdit" data-id="${esc(d.id)}" type="button">Edit</button><button class="btn sm" data-a="dirDel" data-id="${esc(d.id)}" type="button">Delete</button>`}</div></div>`).join('')||`<div class="empty">${S.direct.length?'Nothing matches.':'No direct-to-site purchases recorded yet.'}</div>`}</div>`;
 }};
 V.staff={frame:()=>`<div class="bar"><input type="search" id="q" placeholder="Search employees or tools" aria-label="Search employees"><button class="btn pri" data-a="newEmp" type="button">New employee</button><button class="btn" data-a="tAsgAny" type="button">Assign tool</button></div><div class="chips" id="chips"></div><div id="list"></div>`,
 list(){
@@ -950,7 +977,7 @@ list(){
   const ch=$('#chips');if(ch)ch.innerHTML=[['active','Active'],['snag','Snag / handover'],['closed','Closed'],['all','All']].map(([k,l])=>`<button type="button" data-a="projSt" data-k="${k}" aria-pressed="${st.projStatus===k}">${l}</button>`).join('');
   const q=st.q.projects||'';
   const rows=S.projects.filter(p=>match(q,p.code,p.name,p.loc,p.pm)&&(st.projStatus==='all'||(st.projStatus==='active'?(p.status||'active')!=='closed':p.status===st.projStatus))).sort((a,b)=>String(a.code||a.name).localeCompare(String(b.code||b.name),undefined,{numeric:true}));
-  return `<div class="list">${rows.map(p=>{const tl=S.tools.filter(t=>t.status==='site'&&t.project===p.id).length,rl=S.returns.filter(r=>r.project===p.id&&r.status==='available').length,dl_=S.direct.filter(d=>d.project===p.id).length,spend=sumCost(S.direct.filter(d=>d.project===p.id)).total+sumCost(S.expenses.filter(e=>e.kind!=='stock'&&e.project===p.id)).total;return `<div class="row"><div><div class="nm">${p.code?esc(p.code)+' · ':''}${esc(p.name)}</div><div class="mt">${p.status==='snag'?'<span class="tag warn">Snag / handover</span>':p.status==='closed'?'<span class="tag">Closed</span>':'<span class="tag ok">Active</span>'}${esc(p.loc||'')}${p.pm?' · in-charge '+esc(p.pm):''}${p.eng?' · engineer '+esc(p.eng)+(p.engPhone?' ('+esc(p.engPhone)+')':''):''} · ${tl} tools on site · ${rl} return lots · ${dl_} site deliveries${spend?' · purchases '+esc(aed(spend)):''}</div></div><div class="acts"><button class="btn sm pri" data-a="projView" data-id="${esc(p.id)}" type="button">Open</button><button class="btn sm" data-a="projRep" data-id="${esc(p.id)}" type="button">Cost report</button><button class="btn sm" data-a="projEdit" data-id="${esc(p.id)}" type="button">Edit</button></div></div>`}).join('')||`<div class="empty">${S.projects.length?'No projects match.':'No projects yet. Add your sites here first; every issue, return and tool check-out is tagged to one.'}</div>`}</div>`;
+  return `<div class="list">${rows.map(p=>{const tl=S.tools.filter(t=>t.status==='site'&&t.project===p.id).length,rl=S.returns.filter(r=>r.project===p.id&&r.status==='available').length,dl_=siteLines(p.id).length,spend=sumCost(siteLines(p.id)).total+sumCost(S.expenses.filter(e=>isOther(e)&&e.project===p.id)).total;return `<div class="row"><div><div class="nm">${p.code?esc(p.code)+' · ':''}${esc(p.name)}</div><div class="mt">${p.status==='snag'?'<span class="tag warn">Snag / handover</span>':p.status==='closed'?'<span class="tag">Closed</span>':'<span class="tag ok">Active</span>'}${esc(p.loc||'')}${p.pm?' · in-charge '+esc(p.pm):''}${p.eng?' · engineer '+esc(p.eng)+(p.engPhone?' ('+esc(p.engPhone)+')':''):''} · ${tl} tools on site · ${rl} return lots · ${dl_} site deliveries${spend?' · purchases '+esc(aed(spend)):''}</div></div><div class="acts"><button class="btn sm pri" data-a="projView" data-id="${esc(p.id)}" type="button">Open</button><button class="btn sm" data-a="projRep" data-id="${esc(p.id)}" type="button">Cost report</button><button class="btn sm" data-a="projEdit" data-id="${esc(p.id)}" type="button">Edit</button></div></div>`}).join('')||`<div class="empty">${S.projects.length?'No projects match.':'No projects yet. Add your sites here first; every issue, return and tool check-out is tagged to one.'}</div>`}</div>`;
 }};
 
 function fillSel(sel,opts,val){
@@ -959,15 +986,132 @@ function fillSel(sel,opts,val){
   if(el.dataset.h!==h){el.innerHTML=h;el.dataset.h=h}
 }
 /* ---------- purchases (everything bought, with VAT) ---------- */
+/* ---------- purchase invoice: several items on one bill ---------- */
+function invoiceView(e){
+  const A=v=>num(v).toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2});
+  open(`<h3>Invoice ${esc(e.inv||'')} · ${esc(e.supplier||'')}</h3><p class="sub">${esc(fmtD(e.date))} · ${e.dest==='stock'?'Received into warehouse stock':'Delivered to '+esc(pName(e.dest))}${e.lpo?' · LPO '+esc(e.lpo):''}${e.trn?' · TRN '+esc(e.trn):''}${e.supContact?' · '+esc(e.supContact):''}${e.by?' · entered by '+esc(e.by):''}</p>
+  <div class="scroll"><table class="rep"><thead><tr><th>#</th><th>Item</th><th class="n">Qty</th><th>Unit</th><th class="n">Unit price</th><th class="n">Excl. VAT</th><th class="n">VAT</th><th class="n">Incl. VAT</th></tr></thead><tbody>${(e.lines||[]).map((l,i)=>`<tr><td>${i+1}</td><td>${esc(l.item)}</td><td class="n">${esc(fmtN(l.qty))}</td><td>${esc(l.unit||'')}</td><td class="n">${esc(A(l.rate))}</td><td class="n">${esc(A(l.net))}</td><td class="n">${esc(A(l.vat))}</td><td class="n">${esc(A(l.total))}</td></tr>`).join('')}<tr class="tot"><td colspan="5">Total</td><td class="n">${esc(A(e.net))}</td><td class="n">${esc(A(e.vat))}</td><td class="n">${esc(A(e.total))}</td></tr></tbody></table></div>${e.note?`<p class="sub">${esc(e.note)}</p>`:''}
+  <div class="dacts"><span style="flex:1">${attLinks(e.files)}</span><button class="btn" data-close type="button">Close</button><button class="btn pri" data-a2="edit" type="button">Edit</button></div>`);
+  dlg.classList.add('wide');dlg.querySelector('[data-close]').onclick=close;
+  const ed=dlg.querySelector('[data-a2=edit]');if(role==='viewer')ed.remove();else ed.onclick=()=>invoiceForm(e);
+  dlg.querySelectorAll('[data-a=viewAtt]').forEach(b=>b.onclick=()=>viewAtt(b.dataset.id,b.dataset.k));
+}
+function invoiceForm(e,destHint){
+  const locked=!!(e&&e.dest==='stock');// stock already received: items and quantities stay as they are
+  const blank=()=>({item:'',itemId:'',category:'',unit:'pcs',qty:'',rate:'',vatPct:VAT_PCT});
+  let lines=e?(e.lines||[]).map(l=>Object.assign({},l)):[blank(),blank(),blank()];
+  const destOpts=[['stock','Warehouse stock'],...projOpts(!!e).map(([id,n])=>[id,'Delivered to site: '+n])];
+  const dest0=e?e.dest:(destHint==='site'?'':'stock');
+  const head=[
+    {k:'date',label:'Invoice date',type:'date',req:true,half:true,val:(e&&e.date)||today()},
+    {k:'inv',label:'Invoice no.',req:true,half:true,val:e&&e.inv},
+    {k:'supplier',label:'Vendor / supplier',req:true,half:true,val:e&&e.supplier,ph:'Start typing to search'},
+    {k:'supContact',label:'Vendor contact / phone',half:true,val:e&&e.supContact},
+    {k:'trn',label:'Vendor TRN (VAT no.)',half:true,val:e&&e.trn},
+    {k:'lpo',label:'LPO no.',half:true,val:e&&e.lpo},
+    {k:'dest',label:'Received into',type:'select',req:true,half:true,opts:destOpts,val:dest0,blank:'Choose warehouse or site'},
+    {k:'pay',label:'Payment',type:'select',half:true,opts:PAY,val:e&&e.pay,blank:'Choose'},
+    {k:'by',label:'Received / entered by',half:true,val:(e&&e.by)||me},
+    {k:'files',label:'Attach invoice / DN (photo or PDF)'+(e&&e.files&&e.files.length?' · '+e.files.length+' attached, add more':''),type:'file',accept:'image/*,application/pdf',half:true},
+  ];
+  let body='',buf=[];for(const f of head){buf.push(field(f));if(buf.length===2){body+=`<div class="two">${buf.join('')}</div>`;buf=[]}}if(buf.length)body+=`<div class="two">${buf.join('')}</div>`;
+  open(`<form id="ifrm" novalidate><h3>${e?'Edit purchase invoice':'Purchase invoice'}</h3><p class="sub">${locked?'The items on this invoice are already in stock, so items and quantities are locked. You can correct the vendor details and prices. To fix a quantity, use Count on the item.':'Enter the vendor, then one line per item exactly as on the invoice. The total on the left should match the invoice before you save.'}</p>
+  <div class="invgrid"><aside class="invsum" id="isum"></aside><div>${body}
+  <h4 style="margin:14px 0 0">Items on this invoice</h4><div id="ilines"></div>${locked?'':'<p><button class="btn" type="button" id="addLine">+ Add another item</button></p>'}
+  ${field({k:'note',label:'Note',val:e&&e.note})}</div></div>
+  <datalist id="dl_unit">${['pcs','roll','sheet','box','pack','bag','can','gallon','drum','pail','pair','kg','ltr','m','sqm','set'].map(u=>`<option value="${u}">`).join('')}</datalist>
+  <div class="err" id="ferr"></div><div class="dacts"><button type="button" class="btn" data-close>Cancel</button><button class="btn pri" type="submit">${e?'Save changes':'Save invoice'}</button></div></form>`);
+  dlg.classList.add('wide');
+  const frm=$('#ifrm'),L=$('#ilines'),sum=$('#isum');let paper=e&&has(e.paperTotal)?fmtN(e.paperTotal):'';
+  frm.querySelector('[data-close]').onclick=close;
+  suggest(frm.querySelector('[name=supplier]'),supplierPool,i=>{const c=frm.querySelector('[name=supContact]');if(i.contact&&!c.value)c.value=i.contact;const last=S.expenses.find(x=>x.kind==='invoice'&&String(x.supplier||'').trim().toLowerCase()===i.label.toLowerCase()&&x.trn);const t=frm.querySelector('[name=trn]');if(last&&!t.value)t.value=last.trn});
+  if(!assets){const f=frm.querySelector('[name=files]');if(f){f.disabled=true;f.closest('.fld').querySelector('span').textContent='Attach invoice: not available for your access level'}}
+  const calc=l=>{const q=num(l.qty),r=num(l.rate),net=r2(q*r),vat=r2(net*num(l.vatPct)/100);return {net,vat,total:r2(net+vat)}};
+  const A=v=>num(v).toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const used=()=>lines.filter(l=>String(l.item).trim()||num(l.qty)||num(l.rate));
+  const drawSum=()=>{
+    const u=used(),t=u.reduce((a,l)=>{const c=calc(l);a.net+=c.net;a.vat+=c.vat;a.total+=c.total;return a},{net:0,vat:0,total:0});
+    const pt=has(paper)?num(paper):null,diff=pt==null?null:r2(pt-r2(t.total));
+    sum.innerHTML=`<dl><dt>Items</dt><dd>${u.length}</dd><dt>Pieces</dt><dd>${esc(fmtN(u.reduce((a,l)=>a+num(l.qty),0)))}</dd><dt>Subtotal excl. VAT</dt><dd>${esc(A(t.net))}</dd><dt>VAT</dt><dd>${esc(A(t.vat))}</dd></dl>
+    <div class="gt">AED ${esc(A(t.total))}</div><div class="sub" style="text-align:right;margin:0">total incl. VAT</div>
+    <label class="fld chk"><span>Total on the paper invoice (to cross-check)</span><input id="paperTot" type="number" inputmode="decimal" step="any" min="0" value="${esc(paper)}" placeholder="e.g. ${esc(A(t.total))}"></label>
+    <div id="chkMsg">${diff==null?'':Math.abs(diff)<=0.05?'<span class="tag ok">Matches the invoice</span>':`<span class="tag bad">Difference AED ${esc(A(Math.abs(diff)))} (${diff>0?'invoice is higher':'invoice is lower'})</span>`}</div>`;
+    const pi=$('#paperTot');pi.oninput=()=>{paper=pi.value;const p2=has(paper)?num(paper):null,d2=p2==null?null:r2(p2-r2(t.total));$('#chkMsg').innerHTML=d2==null?'':Math.abs(d2)<=0.05?'<span class="tag ok">Matches the invoice</span>':`<span class="tag bad">Difference AED ${esc(A(Math.abs(d2)))} (${d2>0?'invoice is higher':'invoice is lower'})</span>`};
+    return t;
+  };
+  const itemPool=()=>S.items.map(i=>({label:i.name,sub:[i.category,i.unit,i.counted?'stock '+fmtN(i.qty):'',num(ip(i).rate)>0?'last AED '+fmtN(ip(i).rate):''].filter(Boolean).join(' · '),id:i.id,category:i.category,unit:i.unit,rate:ip(i).rate,vatPct:ip(i).vatPct})).sort((a,b)=>a.label.localeCompare(b.label));
+  const lineHtml=(l,i)=>{const c=calc(l),dis=locked?' disabled':'';const isNew=String(l.item).trim()&&!S.items.some(x=>x.name.trim().toLowerCase()===String(l.item).trim().toLowerCase());
+    return `<div class="iline" data-i="${i}"><div class="no">${i+1}</div>
+    <label class="fld ii-item"><span>Item${isNew?' <b class="newtag">new item</b>':''}</span><input data-f="item" value="${esc(l.item)}" placeholder="Start typing"${dis}></label>
+    <label class="fld"><span>Category</span><select data-f="category"${dis}><option value="">Choose</option>${catOpts(l.category).map(o=>{const [v,t]=Array.isArray(o)?o:[o,o];return `<option value="${esc(v)}"${v===l.category?' selected':''}>${esc(t)}</option>`}).join('')}</select></label>
+    <label class="fld"><span>Qty</span><input data-f="qty" type="number" inputmode="decimal" step="any" min="0" value="${esc(l.qty===''?'':fmtN(l.qty))}"${dis}></label>
+    <label class="fld"><span>Unit</span><input data-f="unit" list="dl_unit" value="${esc(l.unit||'')}"${dis}></label>
+    <label class="fld"><span>Unit price excl. VAT</span><input data-f="rate" type="number" inputmode="decimal" step="any" min="0" value="${esc(l.rate===''?'':fmtN(l.rate))}"></label>
+    <label class="fld"><span>VAT</span><select data-f="vatPct"><option value="5"${num(l.vatPct)===5?' selected':''}>5%</option><option value="0"${num(l.vatPct)===0?' selected':''}>0%</option></select></label>
+    <div class="lt"><b>${esc(A(c.total))}</b><small>${esc(A(c.net))} + ${esc(A(c.vat))}</small></div>
+    ${locked?'<span></span>':`<button type="button" class="rm" data-rm="${i}" aria-label="Remove line ${i+1}">×</button>`}</div>`};
+  const updLine=i=>{const row=L.querySelector(`[data-i="${i}"]`);if(!row)return;const c=calc(lines[i]);row.querySelector('.lt').innerHTML=`<b>${esc(A(c.total))}</b><small>${esc(A(c.net))} + ${esc(A(c.vat))}</small>`;drawSum()};
+  const hookLine=(row,i)=>{
+    row.querySelectorAll('[data-f]').forEach(el=>{const f=el.dataset.f;const ev=el.tagName==='SELECT'?'change':'input';el.addEventListener(ev,()=>{lines[i][f]=el.value;if(f==='item'){lines[i].itemId=''}updLine(i)})});
+    const cs=row.querySelector('[data-f=category]');cs.addEventListener('change',()=>{if(cs.value!=='__new')return;lines[i].category='';const inp=document.createElement('input');inp.placeholder='New category, then Enter';cs.replaceWith(inp);inp.focus();const done=async()=>{const nm=inp.value.trim();if(!nm){drawLines();return}try{lines[i].category=await addCat(nm)}catch(x){toast(errMsg(x))}drawLines()};inp.addEventListener('keydown',k=>{if(k.key==='Enter'){k.preventDefault();done()}});inp.addEventListener('blur',done,{once:true})});
+    const ii=row.querySelector('[data-f=item]');
+    if(!locked)suggest(ii,itemPool,it=>{const l=lines[i];l.item=it.label;l.itemId=it.id;l.category=it.category||l.category;l.unit=it.unit||l.unit;if(num(it.rate)>0&&l.rate==='')l.rate=it.rate;if(has(it.vatPct))l.vatPct=it.vatPct;drawLines();const q=L.querySelector(`[data-i="${i}"] [data-f=qty]`);q&&q.focus()},name=>{lines[i].item=name;lines[i].itemId='';drawLines();const c=L.querySelector(`[data-i="${i}"] [data-f=category]`);c&&c.focus()});
+    const rm=row.querySelector('[data-rm]');if(rm)rm.onclick=()=>{lines.splice(i,1);if(!lines.length)lines.push(blank());drawLines()};
+  };
+  const drawLines=()=>{L.innerHTML=lines.map(lineHtml).join('');L.querySelectorAll('.iline').forEach(r=>hookLine(r,+r.dataset.i));drawSum()};
+  drawLines();
+  const al=$('#addLine');if(al)al.onclick=()=>{lines.push(blank());drawLines();const r=L.querySelector(`[data-i="${lines.length-1}"] [data-f=item]`);r&&r.focus()};
+  frm.onsubmit=async ev=>{
+    ev.preventDefault();const err=$('#ferr');err.textContent='';
+    const v={};for(const f of head){const el=frm.querySelector('[name="'+f.k+'"]');v[f.k]=el?String(el.value).trim():''}
+    v.note=String(frm.querySelector('[name=note]').value||'').trim();
+    const b=frm.querySelector('[type=submit]');
+    try{
+      needDb();
+      for(const f of head)if(f.req&&!v[f.k])throw 'Please fill in '+f.label.toLowerCase()+'.';
+      if(v.date>today())throw 'The invoice date cannot be in the future.';
+      const u=used();if(!u.length)throw 'Add at least one item.';
+      u.forEach((l,n)=>{const w=`Line ${lines.indexOf(l)+1}: `;if(!String(l.item).trim())throw w+'enter the item name.';if(!(num(l.qty)>0))throw w+'enter the quantity.';if(!String(l.unit).trim())throw w+'enter the unit.';if(l.rate===''||num(l.rate)<0)throw w+'enter the unit price.';const isNew=!S.items.some(x=>x.name.trim().toLowerCase()===String(l.item).trim().toLowerCase());if(isNew&&!l.category)throw w+'choose a category for the new item.'});
+      const t=drawSum();
+      if(has(paper)&&Math.abs(r2(num(paper)-r2(t.total)))>0.05)throw `The lines add up to AED ${A(t.total)} but the invoice says AED ${A(num(paper))}. Check the lines, or clear the invoice total box to save anyway.`;
+      b.disabled=true;
+      const files=await uploadFiles(frm,'files',e&&e.files);
+      const out=[];const qtyNow={};
+      for(const l of u){
+        const name=String(l.item).trim();let it=S.items.find(x=>x.name.trim().toLowerCase()===name.toLowerCase());
+        const c=calc(l);const rate=r2(num(l.rate)*10000)/10000,pct=num(l.vatPct);
+        if(!locked&&!it){const d={name,category:l.category,unit:String(l.unit).trim(),min:0,qty:0,counted:true,loc:'',created:now(),source:'invoice'};const ref=await db.collection('items').add(d);await setPrice(ref.id,rate,pct);it=Object.assign({id:ref.id},d);qtyNow[it.id]=0}
+        out.push({item:name,itemId:it?it.id:'',category:l.category||(it&&it.category)||'',qty:num(l.qty),unit:String(l.unit).trim(),rate,vatPct:pct,...c});
+      }
+      const tot=out.reduce((a,l)=>({net:r2(a.net+l.net),vat:r2(a.vat+l.vat),total:r2(a.total+l.total)}),{net:0,vat:0,total:0});
+      const rec={kind:'invoice',date:v.date,inv:v.inv,supplier:v.supplier,supContact:v.supContact,trn:v.trn,lpo:v.lpo,dest:v.dest,pay:v.pay,by:v.by,note:v.note,lines:out,...tot,paperTotal:has(paper)?num(paper):null,files,project:'',type:'Materials'};
+      const ref=e?db.doc('expenses/'+e.id):db.collection('expenses').doc();
+      if(e){await ref.update(rec);if(v.dest==='stock')for(const l of out)if(l.itemId)await setPrice(l.itemId,l.rate,l.vatPct)}
+      else{
+        rec.created=now();await ref.set(rec);rememberBy(v.by);
+        if(v.dest==='stock'){
+          curDate=v.date;
+          for(const l of out){const it=find('items',l.itemId);const cur=l.itemId in qtyNow?qtyNow[l.itemId]:num(it&&it.qty);const nq=cur+l.qty;qtyNow[l.itemId]=nq;
+            await db.doc('items/'+l.itemId).update({qty:nq,counted:true,lastMove:now()});await setPrice(l.itemId,l.rate,l.vatPct);
+            await logMove({type:'in',itemId:l.itemId,item:l.item,qty:l.qty,unit:l.unit,by:v.by,note:'Invoice '+v.inv+' · '+v.supplier,supplier:v.supplier,inv:v.inv,invId:ref.id})}
+          curDate='';
+        }
+      }
+      close();toast(e?'Invoice updated':'Invoice saved · '+out.length+' item'+(out.length===1?'':'s')+(v.dest==='stock'?' added to stock':' charged to the site'));
+    }catch(x){curDate='';b.disabled=false;err.textContent=errMsg(x)}
+  };
+}
 function buyRows(){
   return [
-    ...S.expenses.map(e=>({src:e.kind==='stock'?'stock':'other',coll:'expenses',id:e.id,d:e,date:e.date,project:e.project||'',type:e.type||(e.kind==='stock'?'Materials':''),name:e.kind==='stock'?e.item:(e.desc||''),qty:e.kind==='stock'?e.qty:null,unit:e.unit,supplier:e.supplier,inv:e.inv,pay:e.pay,files:e.files,c:costOf(e)})),
+    ...S.expenses.filter(e=>e.kind==='invoice').map(e=>({src:e.dest==='stock'?'stock':'site',coll:'expenses',inv:true,id:e.id,d:e,date:e.date,project:e.dest==='stock'?'':e.dest,type:'Materials',name:`Invoice ${e.inv||''} · ${(e.lines||[]).length} item${(e.lines||[]).length===1?'':'s'}`,lines:e.lines,qty:null,unit:'',supplier:e.supplier,inv:[e.lpo&&'LPO '+e.lpo].filter(Boolean).join(''),pay:e.pay,files:e.files,c:costOf(e)})),
+    ...S.expenses.filter(e=>e.kind!=='invoice').map(e=>({src:e.kind==='stock'?'stock':'other',coll:'expenses',id:e.id,d:e,date:e.date,project:e.project||'',type:e.type||(e.kind==='stock'?'Materials':''),name:e.kind==='stock'?e.item:(e.desc||''),qty:e.kind==='stock'?e.qty:null,unit:e.unit,supplier:e.supplier,inv:e.inv,pay:e.pay,files:e.files,c:costOf(e)})),
     ...S.direct.map(d=>({src:'site',coll:'direct',id:d.id,d,date:d.date,project:d.project,type:'Materials',name:d.item,qty:d.qty,unit:d.unit,supplier:d.supplier,inv:[d.ref&&'DN '+d.ref,d.lpo&&'LPO '+d.lpo].filter(Boolean).join(' · '),pay:'',files:d.dn,c:costOf(d)}))
   ].sort((a,b)=>String(b.date).localeCompare(String(a.date)));
 }
 function buyMenu(){
   menu('Add a purchase','What was bought?',[
-    {label:'Material for warehouse stock (Stock in)',fn:()=>{close();location.hash='#stock';toast('Use Add stock on the item. Enter the price and VAT there.')}},
+    {label:'Purchase invoice (one or more items, into stock or to a site)',fn:()=>invoiceForm()},
+    {label:'One item for warehouse stock (Stock in)',fn:()=>{close();location.hash='#stock';toast('Use Add stock on the item. Enter the price and VAT there.')}},
     {label:'Material delivered straight to a site',fn:()=>{if(!S.projects.length){toast('Add a project first under Projects');return}directForm()}},
     {label:'Other purchase or expense (rental, transport, labour, services…)',fn:()=>expenseForm()}
   ]);
@@ -1006,7 +1150,7 @@ list(){
   const noPrice=rows.filter(r=>!r.c.total).length;
   return `${rows.length?`<div class="kpis"><div class="kpi"><b>${rows.length}</b><span>purchases</span></div><div class="kpi"><b style="font-size:clamp(20px,3.4vw,28px)">${esc(aed(t.net))}</b><span>excl. VAT</span></div><div class="kpi"><b style="font-size:clamp(20px,3.4vw,28px)">${esc(aed(t.vat))}</b><span>VAT</span></div><div class="kpi"><b style="font-size:clamp(20px,3.4vw,28px)">${esc(aed(t.total))}</b><span>total incl. VAT</span></div></div>`:''}
   ${noPrice?`<p class="note">${noPrice} site deliveries have no amount yet. Open them with Edit and add the invoice amount.</p>`:''}
-  <div class="list">${rows.map(r=>`<div class="row"><div><div class="nm">${esc(r.name||'(no description)')}${r.qty!=null?` <small>· ${esc(fmtN(r.qty))} ${esc(r.unit||'')}</small>`:''}</div><div class="mt"><span class="tag ${SRC[r.src][1]}">${esc(SRC[r.src][0])}</span>${r.project?`<span class="tag acc">${esc(pName(r.project))}</span>`:''}${esc(fmtD(r.date))}${r.type&&r.src==='other'?' · '+esc(r.type):''}${r.supplier?' · '+esc(r.supplier):''}${r.inv?' · '+esc(r.inv):''}${r.pay?' · '+esc(r.pay):''}</div></div><div class="money">${r.c.total?`<b>${esc(aed(r.c.total))}</b><small>${esc(aed(r.c.net))} + VAT ${esc(r.c.vat.toFixed(2))}</small>`:'<span class="tag warn">No amount</span>'}</div><div class="acts">${attLinks(r.files)}<button class="btn sm" data-a="buyEdit" data-c="${r.coll}" data-id="${esc(r.id)}" type="button">Edit</button><button class="btn sm" data-a="buyDel" data-c="${r.coll}" data-id="${esc(r.id)}" type="button">Delete</button></div></div>`).join('')||`<div class="empty">${S.expenses.length||S.direct.length?'Nothing matches.':'No purchases yet. Prices entered on Stock in, Site buys and Add purchase all show here.'}</div>`}</div>`;
+  <div class="list">${rows.map(r=>`<div class="row"><div><div class="nm">${esc(r.name||'(no description)')}${r.qty!=null?` <small>· ${esc(fmtN(r.qty))} ${esc(r.unit||'')}</small>`:''}</div>${r.lines?`<div class="mt">${esc(r.lines.map(l=>l.item+' ×'+fmtN(l.qty)).join(', '))}</div>`:''}<div class="mt"><span class="tag ${SRC[r.src][1]}">${esc(SRC[r.src][0])}</span>${r.project?`<span class="tag acc">${esc(pName(r.project))}</span>`:''}${esc(fmtD(r.date))}${r.type&&r.src==='other'?' · '+esc(r.type):''}${r.supplier?' · '+esc(r.supplier):''}${r.inv?' · '+esc(r.inv):''}${r.pay?' · '+esc(r.pay):''}</div></div><div class="money">${r.c.total?`<b>${esc(aed(r.c.total))}</b><small>${esc(aed(r.c.net))} + VAT ${esc(r.c.vat.toFixed(2))}</small>`:'<span class="tag warn">No amount</span>'}</div><div class="acts">${attLinks(r.files)}${r.lines?`<button class="btn sm" data-a="invView" data-id="${esc(r.id)}" type="button">View</button>`:''}<button class="btn sm" data-a="buyEdit" data-c="${r.coll}" data-id="${esc(r.id)}" type="button">Edit</button><button class="btn sm" data-a="buyDel" data-c="${r.coll}" data-id="${esc(r.id)}" type="button">Delete</button></div></div>`).join('')||`<div class="empty">${S.expenses.length||S.direct.length?'Nothing matches.':'No purchases yet. Prices entered on Stock in, Site buys and Add purchase all show here.'}</div>`}</div>`;
 }};
 
 /* ---------- project cost ---------- */
@@ -1014,7 +1158,7 @@ list(){
 function projectCost(p,mv,fromMv){
   const issues=[],acc={};let unpricedSet=new Set(),credit={net:0,vat:0};
   const lotOf=m=>m.retId&&S.returns.find(r=>r.id===m.retId);
-  const lotRate=l=>l&&num(l.rate)>0?{rate:num(l.rate),pct:has(l.vatPct)?num(l.vatPct):VAT_PCT}:null;
+  const lotRate=l=>{const c=l&&cost('r_'+l.id);return c&&num(c.rate)>0?{rate:num(c.rate),pct:has(c.vatPct)?num(c.vatPct):VAT_PCT}:null};
   // snag lots kept from this project but later given to another project leave this project's cost
   mv=[...mv,...(fromMv||[]).filter(m=>m.type==='ret-out'&&m.project&&m.project!==p.id&&(lotOf(m)||{}).keep==='snag').map(m=>Object.assign({},m,{type:'snag-away'}))];
   const key=m=>(m.itemId||String(m.item).trim().toLowerCase())+'|'+(m.unit||'');
@@ -1032,7 +1176,7 @@ function projectCost(p,mv,fromMv){
       a.qty-=q;a.net-=cn;a.vat-=cv;credit.net+=cn;credit.vat+=cv;
       issues.push({m,ret:true,qty:-q,rate:cn/q,net:-cn,vat:-cv,priced:true,label:m.type==='snag-away'?'snag stock given to '+pName(m.project):'returned for reuse, back to warehouse'});continue;
     }
-    const snap=has(m.rate)&&num(m.rate)>0;const r=snap?{rate:num(m.rate),pct:has(m.vatPct)?num(m.vatPct):VAT_PCT}:itemRate(m.itemId,m.item);
+    const mc=cost('m_'+m.id),snap=!!(mc&&num(mc.rate)>0);const r=snap?{rate:num(mc.rate),pct:has(mc.vatPct)?num(mc.vatPct):VAT_PCT}:itemRate(m.itemId,m.item);
     const q=num(m.qty),net=r?r2(q*r.rate):0,vat=r?r2(net*r.pct/100):0;
     if(!r)unpricedSet.add(m.item);
     a.qty+=q;a.net+=net;a.vat+=vat;
@@ -1041,8 +1185,8 @@ function projectCost(p,mv,fromMv){
   const mNet=r2(issues.reduce((s_,x)=>s_+x.net,0)),mVat=r2(issues.reduce((s_,x)=>s_+x.vat,0));
   const nIss=issues.filter(x=>!x.ret&&!x.snag).length;
   const unpriced=[...unpricedSet].map(item=>({item}));
-  const dir=S.direct.filter(d=>d.project===p.id),dc=sumCost(dir);
-  const ex=S.expenses.filter(e=>e.kind!=='stock'&&e.project===p.id);
+  const dir=siteLines(p.id),dc=sumCost(dir);
+  const ex=S.expenses.filter(e=>isOther(e)&&e.project===p.id);
   const byType={};for(const e of ex){const t=e.type||'Other';(byType[t]=byType[t]||[]).push(e)}
   const lines=[{label:`Material issued from warehouse (${nIss} issue${nIss===1?'':'s'}${credit.net?', less returns':''}${unpriced.length?', '+unpriced.length+' item'+(unpriced.length===1?'':'s')+' without a price':''})`,net:mNet,vat:mVat,total:r2(mNet+mVat)},{label:`Purchases delivered direct to site (${dir.length})`,...dc},...Object.entries(byType).map(([t,l])=>({label:`${t} (${l.length})`,...sumCost(l)}))];
   const tot=lines.reduce((a,l)=>({net:a.net+l.net,vat:a.vat+l.vat,total:a.total+l.total}),{net:0,vat:0,total:0});
@@ -1081,7 +1225,10 @@ $('#view').addEventListener('click',e=>{
     case 'toolGrp':st.toolGroup=k;draw();break;
     case 'buySrc':st.buySrc=k;draw();break;
     case 'newBuy':buyMenu();break;
-    case 'buyEdit':{const x=find(b.dataset.c,id);if(b.dataset.c==='direct')directForm(x);else expenseForm(x);break}
+    case 'buyEdit':{const x=find(b.dataset.c,id);if(b.dataset.c==='direct')directForm(x);else if(x.kind==='invoice')invoiceForm(x);else expenseForm(x);break}
+    case 'newInv':invoiceForm(null,b.dataset.k||'');break;
+    case 'invView':invoiceView(find('expenses',id));break;
+    case 'invEdit':invoiceForm(find('expenses',id));break;
     case 'buyDel':{const x=find(b.dataset.c,id);confirmDel(x.item||x.desc||'this purchase',()=>db.doc(b.dataset.c+'/'+x.id).delete());break}
     case 'projSt':st.projStatus=k;draw();break;
     case 'newItem':itemForm();break;
@@ -1230,7 +1377,8 @@ list(){
 $('#view').addEventListener('change',async e=>{const s_=e.target.closest('select[data-uid]');if(!s_)return;const {error}=await sb.from('profiles').update({role:s_.value}).eq('id',s_.dataset.uid);if(error){toast('Not changed: '+error.message);loadUsers()}else{toast('Role updated');loadUsers()}});
 
 /* ---------- start ---------- */
-const COLS=['projects','items','returns','tools','direct','moves','toollog','emps','expenses'];
+let COLS=['projects','items','returns','tools','direct','moves','toollog','emps','expenses','costs'];
+const MONEY_COLS=['direct','expenses','costs'];
 async function start(){
   if(started)return;
   const {data:{user}}=await sb.auth.getUser();
