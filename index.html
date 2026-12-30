@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Warehouse inventory</title>
 <meta name="theme-color" content="#1b374d">
-<meta name="build" content="20261230095926">
+<meta name="build" content="20261230100037">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Warehouse">
@@ -128,6 +128,7 @@ body:not([data-role=admin]) :is([data-a=dirDel],[data-a=buyDel]){display:none}
 .invsum dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:6px 10px;font-size:14px}.invsum dt{color:var(--mute)}.invsum dd{margin:0;text-align:right}
 .invsum .gt{font-size:22px;font-weight:700;color:var(--accink);margin:10px 0 2px;text-align:right}.invsum .chk{margin-top:12px;font-size:14px}
 .dlg.inv{width:min(1280px,100%)}
+.ov2{z-index:55}
 .iline{display:grid;grid-template-columns:24px minmax(150px,2.2fr) minmax(110px,1.3fr) minmax(70px,.8fr) minmax(70px,.8fr) minmax(90px,1fr) minmax(72px,.8fr) minmax(96px,1fr) 28px;gap:8px;align-items:end;padding:10px 0;border-bottom:1px solid var(--line)}
 .iline .fld{margin:0}.iline .fld span{font-size:12px}.iline input,.iline select{min-height:40px}
 .iline .no{font-weight:700;color:var(--mute);padding-bottom:10px}.iline .lt{text-align:right;padding-bottom:4px;font-variant-numeric:tabular-nums}.iline .lt b{display:block}.iline .lt small{color:var(--mute);font-size:11px}
@@ -190,7 +191,7 @@ function setStatus(m){$('#status').textContent=m||''}
 const ov=$('#ov'),dlg=$('#dlg');
 function close(){ov.hidden=true;dlg.innerHTML='';dlg.classList.remove('wide','inv')}
 ov.addEventListener('click',e=>{if(e.target===ov)close()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden)close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden&&!document.querySelector('.ov2'))close()});
 function open(html){dlg.innerHTML=html;ov.hidden=false;const f=dlg.querySelector('input:not([type=hidden]),select,textarea,button');if(f&&matchMedia('(min-width:620px)').matches)f.focus()}
 
 function field(f){
@@ -407,6 +408,7 @@ function itemForm(it){
     {k:'unit',label:'Unit',req:true,half:true,val:(it&&it.unit)||'pcs',list:'dl_unit'},
     {k:'min',label:'Alert when at or below',type:'number',half:true,val:it?it.min:''},
     {k:'loc',label:'Rack / location',half:true,val:it&&it.loc},
+    {k:'spec',label:'Details (size, brand, colour, specification)',val:it&&it.spec},
     {k:'rate',label:'Unit cost excl. VAT (AED), for project cost',type:'number',half:true,val:it&&ip(it).rate?fmtN(ip(it).rate):''},
     ...(it?[]:[{k:'qty',label:'Opening stock',type:'number',half:true,val:''}])
   ],async v=>{
@@ -415,7 +417,7 @@ function itemForm(it){
     if(cat==='__new'){if(!v.catNew)throw 'Type the new category name.';const ex=cats.find(c=>c.toLowerCase()===v.catNew.toLowerCase());cat=ex||await addCat(v.catNew)}
     const dup=S.items.find(i=>i.id!==(it&&it.id)&&i.name.trim().toLowerCase()===v.name.toLowerCase());
     if(dup)throw `"${dup.name}" is already in the list. Use Count or Stock in on that item instead.`;
-    const d={name:v.name,category:cat,unit:v.unit,min:num(v.min),loc:v.loc};
+    const d={name:v.name,category:cat,unit:v.unit,min:num(v.min),loc:v.loc,spec:v.spec};
     if(it){await db.doc('items/'+it.id).update(d);if(v.rate!=='')await setPrice(it.id,v.rate,has(ip(it).vatPct)?ip(it).vatPct:VAT_PCT)}
     else{d.qty=num(v.qty);d.counted=v.qty!=='';d.created=now();const r=await db.collection('items').add(d);if(v.rate!=='')await setPrice(r.id,v.rate,VAT_PCT);if(v.qty!=='')await logMove({type:'count',itemId:r.id,item:d.name,qty:d.qty,unit:d.unit,by:me,note:'Opening stock'})}
   },null,frm=>{
@@ -1028,6 +1030,36 @@ function fillSel(sel,opts,val){
   if(el.dataset.h!==h){el.innerHTML=h;el.dataset.h=h}
 }
 /* ---------- purchases (everything bought, with VAT) ---------- */
+/* new item form that opens on top of the invoice, so the invoice stays as it is */
+function newItemPanel(name,done){
+  const ov2=document.createElement('div');ov2.className='ov ov2';
+  ov2.innerHTML=`<div class="dlg" role="dialog" aria-modal="true"><form novalidate><h3>New stock item</h3><p class="sub">Not in the list yet. Add it here, then carry on with the invoice.</p>
+  ${field({k:'name',label:'Item name',req:true,val:name})}
+  <div class="two">${field({k:'category',label:'Category',type:'select',req:true,half:true,opts:catOpts(''),blank:'Choose category'})}${field({k:'unit',label:'Unit',req:true,half:true,val:'pcs',list:'dl_unit2'})}</div>
+  ${field({k:'catNew',label:'New category name',ph:'Type the new category'})}
+  <div class="two">${field({k:'min',label:'Alert when at or below',type:'number',half:true})}${field({k:'loc',label:'Rack / location',half:true})}</div>
+  ${field({k:'spec',label:'Details (size, brand, colour, specification)'})}
+  <datalist id="dl_unit2">${['pcs','roll','sheet','box','pack','bag','can','gallon','drum','pail','pair','kg','ltr','m','sqm','set'].map(u=>`<option value="${u}">`).join('')}</datalist>
+  <div class="err"></div><div class="dacts"><button type="button" class="btn" data-x>Cancel</button><button class="btn pri" type="submit">Add item</button></div></form></div>`;
+  document.body.appendChild(ov2);
+  const f=ov2.querySelector('form'),g=k=>f.querySelector('[name='+k+']'),err=f.querySelector('.err');
+  catHook(f);g('category').focus();
+  const shut=()=>ov2.remove();
+  ov2.querySelector('[data-x]').onclick=shut;
+  ov2.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();shut()}});
+  f.onsubmit=async e=>{e.preventDefault();err.textContent='';
+    const v={};for(const k of ['name','category','catNew','unit','min','loc','spec'])v[k]=String(g(k).value).trim();
+    try{
+      needDb();
+      if(!v.name)throw 'Enter the item name.';if(!v.category)throw 'Choose a category.';if(!v.unit)throw 'Enter the unit.';
+      const dup=S.items.find(x=>x.name.trim().toLowerCase()===v.name.toLowerCase());if(dup)throw `"${dup.name}" is already in the list. Cancel and pick it from the suggestions.`;
+      const cat=await readCat(v);
+      const d={name:v.name,category:cat,unit:v.unit,min:num(v.min),loc:v.loc,spec:v.spec,qty:0,counted:false,created:now(),source:'invoice'};
+      const ref=await db.collection('items').add(d);
+      shut();toast('Item added to the list');done(Object.assign({id:ref.id},d));
+    }catch(x){err.textContent=errMsg(x)}
+  };
+}
 /* ---------- purchase invoice: several items on one bill ---------- */
 function invoiceView(e){
   const A=v=>num(v).toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -1103,7 +1135,7 @@ function invoiceForm(e,destHint){
     row.querySelectorAll('[data-f]').forEach(el=>{const f=el.dataset.f;const ev=el.tagName==='SELECT'?'change':'input';el.addEventListener(ev,()=>{lines[i][f]=el.value;if(f==='item'){lines[i].itemId=''}updLine(i)})});
     const cs=row.querySelector('[data-f=category]');cs.addEventListener('change',()=>{if(cs.value!=='__new')return;lines[i].category='';const inp=document.createElement('input');inp.placeholder='New category, then Enter';cs.replaceWith(inp);inp.focus();const done=async()=>{const nm=inp.value.trim();if(!nm){drawLines();return}try{lines[i].category=await addCat(nm)}catch(x){toast(errMsg(x))}drawLines()};inp.addEventListener('keydown',k=>{if(k.key==='Enter'){k.preventDefault();done()}});inp.addEventListener('blur',done,{once:true})});
     const ii=row.querySelector('[data-f=item]');
-    if(!locked)suggest(ii,itemPool,it=>{const l=lines[i];l.item=it.label;l.itemId=it.id;l.category=it.category||l.category;l.unit=it.unit||l.unit;if(num(it.rate)>0&&l.rate==='')l.rate=it.rate;if(has(it.vatPct))l.vatPct=it.vatPct;drawLines();const q=L.querySelector(`[data-i="${i}"] [data-f=qty]`);q&&q.focus()},name=>{lines[i].item=name;lines[i].itemId='';drawLines();const c=L.querySelector(`[data-i="${i}"] [data-f=category]`);c&&c.focus()});
+    if(!locked)suggest(ii,itemPool,it=>{const l=lines[i];l.item=it.label;l.itemId=it.id;l.category=it.category||l.category;l.unit=it.unit||l.unit;if(num(it.rate)>0&&l.rate==='')l.rate=it.rate;if(has(it.vatPct))l.vatPct=it.vatPct;drawLines();const q=L.querySelector(`[data-i="${i}"] [data-f=qty]`);q&&q.focus()},name=>newItemPanel(name,it=>{Object.assign(lines[i],{item:it.name,itemId:it.id,category:it.category,unit:it.unit});drawLines();const q=L.querySelector(`[data-i="${i}"] [data-f=qty]`);q&&q.focus()}),['a new item','opens a form for its name, category and details']);
     const rm=row.querySelector('[data-rm]');if(rm)rm.onclick=()=>{lines.splice(i,1);if(!lines.length)lines.push(blank());drawLines()};
   };
   const drawLines=()=>{L.innerHTML=lines.map(lineHtml).join('');L.querySelectorAll('.iline').forEach(r=>hookLine(r,+r.dataset.i));drawSum()};
