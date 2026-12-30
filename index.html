@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Warehouse inventory</title>
 <meta name="theme-color" content="#1b374d">
-<meta name="build" content="20261230094631">
+<meta name="build" content="20261230094714">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Warehouse">
@@ -122,12 +122,13 @@ body:not([data-role=admin]) :is([data-a=dirDel],[data-a=buyDel]){display:none}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:10px;background:var(--card)}.seg:empty{display:none}
 .seg button{border:0;background:none;padding:9px 18px;min-height:42px;cursor:pointer;font-weight:500}.seg button+button{border-left:1px solid var(--line)}.seg button[aria-pressed=true]{background:var(--acc);color:#fff}.seg small{opacity:.7;margin-left:4px}
 .ghead{font-size:15px;margin:14px 0 6px;color:var(--accink)}.list>.ghead:first-child{margin-top:0}
-.invgrid{display:grid;grid-template-columns:250px minmax(0,1fr);gap:18px;align-items:start}
+.invgrid{display:grid;grid-template-columns:230px minmax(0,1fr);gap:18px;align-items:start}
 @media(max-width:760px){.invgrid{grid-template-columns:1fr}.invsum{order:2}}
 .invsum{position:sticky;top:0;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:14px;font-variant-numeric:tabular-nums}
 .invsum dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:6px 10px;font-size:14px}.invsum dt{color:var(--mute)}.invsum dd{margin:0;text-align:right}
 .invsum .gt{font-size:22px;font-weight:700;color:var(--accink);margin:10px 0 2px;text-align:right}.invsum .chk{margin-top:12px;font-size:14px}
-.iline{display:grid;grid-template-columns:28px minmax(0,2.4fr) minmax(0,1.3fr) minmax(0,.8fr) minmax(0,.8fr) minmax(0,1fr) minmax(0,.9fr) minmax(0,1.2fr) 32px;gap:8px;align-items:end;padding:10px 0;border-bottom:1px solid var(--line)}
+.dlg.inv{width:min(1280px,100%)}
+.iline{display:grid;grid-template-columns:24px minmax(150px,2.2fr) minmax(110px,1.3fr) minmax(70px,.8fr) minmax(70px,.8fr) minmax(90px,1fr) minmax(72px,.8fr) minmax(96px,1fr) 28px;gap:8px;align-items:end;padding:10px 0;border-bottom:1px solid var(--line)}
 .iline .fld{margin:0}.iline .fld span{font-size:12px}.iline input,.iline select{min-height:40px}
 .iline .no{font-weight:700;color:var(--mute);padding-bottom:10px}.iline .lt{text-align:right;padding-bottom:4px;font-variant-numeric:tabular-nums}.iline .lt b{display:block}.iline .lt small{color:var(--mute);font-size:11px}
 .iline .rm{border:0;background:none;font-size:22px;color:var(--mute);cursor:pointer;padding-bottom:6px}.iline .newtag{font-size:11px;color:var(--accink)}
@@ -187,7 +188,7 @@ function setStatus(m){$('#status').textContent=m||''}
 
 /* ---------- dialogs ---------- */
 const ov=$('#ov'),dlg=$('#dlg');
-function close(){ov.hidden=true;dlg.innerHTML='';dlg.classList.remove('wide')}
+function close(){ov.hidden=true;dlg.innerHTML='';dlg.classList.remove('wide','inv')}
 ov.addEventListener('click',e=>{if(e.target===ov)close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden)close()});
 function open(html){dlg.innerHTML=html;ov.hidden=false;const f=dlg.querySelector('input:not([type=hidden]),select,textarea,button');if(f&&matchMedia('(min-width:620px)').matches)f.focus()}
@@ -1021,7 +1022,7 @@ function invoiceForm(e,destHint){
   ${field({k:'note',label:'Note',val:e&&e.note})}</div></div>
   <datalist id="dl_unit">${['pcs','roll','sheet','box','pack','bag','can','gallon','drum','pail','pair','kg','ltr','m','sqm','set'].map(u=>`<option value="${u}">`).join('')}</datalist>
   <div class="err" id="ferr"></div><div class="dacts"><button type="button" class="btn" data-close>Cancel</button><button class="btn pri" type="submit">${e?'Save changes':'Save invoice'}</button></div></form>`);
-  dlg.classList.add('wide');
+  dlg.classList.add('wide','inv');
   const frm=$('#ifrm'),L=$('#ilines'),sum=$('#isum');let paper=e&&has(e.paperTotal)?fmtN(e.paperTotal):'';
   frm.querySelector('[data-close]').onclick=close;
   suggest(frm.querySelector('[name=supplier]'),supplierPool,i=>{const c=frm.querySelector('[name=supContact]');if(i.contact&&!c.value)c.value=i.contact;const last=S.expenses.find(x=>x.kind==='invoice'&&String(x.supplier||'').trim().toLowerCase()===i.label.toLowerCase()&&x.trn);const t=frm.querySelector('[name=trn]');if(last&&!t.value)t.value=last.trn});
