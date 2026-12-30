@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Warehouse inventory</title>
 <meta name="theme-color" content="#1b374d">
-<meta name="build" content="20261230094714">
+<meta name="build" content="20261230095926">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Warehouse">
@@ -171,7 +171,7 @@ const fmtD=s=>{const d=parseD(s);if(!d||isNaN(d))return '';return d.getDate()+' 
 const fmtT=iso=>{const d=new Date(iso);if(isNaN(d))return '';return d.getDate()+' '+MON[d.getMonth()]+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
 const daysBetween=(a,b)=>Math.round((parseD(b)-parseD(a))/864e5);
 
-const S={projects:[],items:[],returns:[],tools:[],direct:[],moves:[],toollog:[],emps:[],expenses:[],costs:[]};
+const S={projects:[],items:[],returns:[],tools:[],direct:[],moves:[],toollog:[],emps:[],expenses:[],costs:[],vendors:[]};
 const fresh=new Set();
 let db=null,dl=null,assets=null,view='',canWrite=true;
 const st={q:{},stockCat:'',retProj:'',retStatus:'available',toolStatus:'',toolGroup:'',siteProj:'',projStatus:'active',buyProj:'',buySrc:''};
@@ -309,7 +309,47 @@ const sumCost=list=>list.reduce((a,d)=>{const c=costOf(d);a.net+=c.net;a.vat+=c.
 const EXP_TYPES=['Materials','Tools and equipment','Equipment rental','Transport and delivery','Labour / manpower','Subcontractor','Food and accommodation','Fuel','Permits and fees','Office and admin','Other'];
 const PAY=['Cash','Petty cash','Card','Bank transfer','Cheque','Credit (on account)'];
 const SRC={stock:['Warehouse stock','ok'],site:['Delivered to site','acc'],other:['Other purchase','']};
-const supplierPool=()=>{const m=new Map();for(const x of [...S.direct,...S.expenses].sort((a,b)=>String(b.date).localeCompare(String(a.date)))){const k=String(x.supplier||'').trim().toLowerCase();if(k&&!m.has(k))m.set(k,{label:x.supplier.trim(),sub:x.supContact||'',contact:x.supContact||''})}return [...m.values()]};
+/* ---------- vendors ---------- */
+const vKey=n=>String(n||'').trim().toLowerCase();
+const vendorBy=name=>S.vendors.find(x=>vKey(x.name)===vKey(name));
+const vContact=x=>[x.contact,x.phone].filter(Boolean).join(' · ');
+// save a supplier typed on a purchase to the vendor list, or fill in details it was missing
+async function ensureVendor(name,d){
+  name=String(name||'').trim();if(!name||role==='viewer')return;d=d||{};
+  const ex=vendorBy(name);
+  if(!ex){await db.collection('vendors').add({name,trn:d.trn||'',contact:d.contact||'',phone:d.phone||'',email:'',address:'',note:'',created:now()});return}
+  const upd={};for(const k of ['trn','contact','phone'])if(d[k]&&!ex[k])upd[k]=d[k];
+  if(Object.keys(upd).length)await db.doc('vendors/'+ex.id).update(upd);
+}
+function vendorForm(x,then){
+  form(x?'Edit vendor':'New vendor','Saved once, then picked from the list on every purchase.',[
+    {k:'name',label:'Vendor / company name',req:true,val:x&&x.name},
+    {k:'trn',label:'TRN (VAT registration no.)',req:true,half:true,val:x&&x.trn,ph:'15 digits'},
+    {k:'contact',label:'Contact person',req:true,half:true,val:x&&x.contact},
+    {k:'phone',label:'Phone / mobile',type:'tel',half:true,val:x&&x.phone},
+    {k:'email',label:'Email',type:'email',half:true,val:x&&x.email},
+    {k:'address',label:'Address',val:x&&x.address},
+    {k:'note',label:'Note (payment terms, what they supply…)',val:x&&x.note}
+  ],async v=>{
+    needDb();
+    const dup=S.vendors.find(o=>o.id!==(x&&x.id)&&vKey(o.name)===vKey(v.name));if(dup)throw `"${dup.name}" is already in the vendor list.`;
+    if(v.trn&&!/^\d{15}$/.test(v.trn.replace(/\s/g,'')))throw 'A UAE TRN has 15 digits. Check the number.';
+    const d={name:v.name,trn:v.trn.replace(/\s/g,''),contact:v.contact,phone:v.phone,email:v.email,address:v.address,note:v.note};
+    if(x)await db.doc('vendors/'+x.id).update(d);else{d.created=now();await db.collection('vendors').add(d)}
+    if(then)setTimeout(()=>then(d),50);
+  },'Save vendor');
+}
+function vendorList(){
+  const rows=[...S.vendors].sort((a,b)=>a.name.localeCompare(b.name));
+  const spend=n=>sumCost([...S.direct,...S.expenses].filter(x=>vKey(x.supplier)===vKey(n))).total;
+  open(`<h3>Vendors (${rows.length})</h3><p class="sub">Picked on purchase invoices, site deliveries and other purchases. New names typed on a purchase are added here automatically.</p>
+  <div class="list">${rows.map(x=>`<div class="row"><div><div class="nm">${esc(x.name)}</div><div class="mt">${x.trn?'TRN '+esc(x.trn):'<span class="tag warn">No TRN</span>'}${x.contact?' · '+esc(x.contact):''}${x.phone?' · '+esc(x.phone):''}${x.email?' · '+esc(x.email):''}${spend(x.name)?' · bought '+esc(aed(spend(x.name))):''}</div></div><div class="acts"><button class="btn sm" type="button" data-ven="${esc(x.id)}">Edit</button></div></div>`).join('')||'<div class="empty">No vendors yet.</div>'}</div>
+  <div class="dacts"><button class="btn" data-close type="button">Close</button><button class="btn pri" id="vNew" type="button">New vendor</button></div>`);
+  dlg.classList.add('wide');dlg.querySelector('[data-close]').onclick=close;
+  const nb=$('#vNew');if(role==='viewer')nb.remove();else nb.onclick=()=>vendorForm(null,()=>vendorList());
+  dlg.querySelectorAll('[data-ven]').forEach(b=>{if(role==='viewer'){b.remove();return}b.onclick=()=>vendorForm(find('vendors',b.dataset.ven),()=>vendorList())});
+}
+const supplierPool=()=>{const m=new Map();for(const x of S.vendors)m.set(vKey(x.name),{label:x.name.trim(),sub:[x.trn&&'TRN '+x.trn,vContact(x)].filter(Boolean).join(' · ')||'saved vendor',contact:vContact(x),vendor:x});for(const x of [...S.direct,...S.expenses].sort((a,b)=>String(b.date).localeCompare(String(a.date)))){const k=String(x.supplier||'').trim().toLowerCase();if(k&&!m.has(k))m.set(k,{label:x.supplier.trim(),sub:x.supContact||'',contact:x.supContact||''})}return [...m.values()]};
 async function uploadFiles(frm,name,existing){
   const el=frm&&frm.querySelector('[name='+name+']');const files=el?[...el.files]:[];
   if(files.length&&!assets)throw 'Attaching files is not available for your access level.';
@@ -734,7 +774,7 @@ function toolHistory(t){
 const TS={store:['In store','ok'],site:['On site','acc'],person:['With employee','acc'],repair:['Under repair','bad'],retired:['Retired','']};
 
 /* ---------- site deliveries ---------- */
-function suggest(inp,pool,onPick,addNew){
+function suggest(inp,pool,onPick,addNew,addLabel){
   const box=document.createElement('div');box.className='sug';inp.after(box);inp.setAttribute('autocomplete','off');
   let hits=[];
   const upd=()=>{
@@ -745,7 +785,7 @@ function suggest(inp,pool,onPick,addNew){
     const exact=all.some(i=>i.label.trim().toLowerCase()===q);
     const showAdd=addNew&&q&&!exact;
     if((!hits.length&&!showAdd)||(hits.length===1&&hits[0].label.toLowerCase()===q)){box.innerHTML='';return}
-    box.innerHTML=(hits.length?`<p>${ws.length?'Tap to choose':'Recent'}</p>`+hits.map((i,n)=>`<div data-row="${n}" tabindex="0" role="button"><span>${esc(i.label)} <em>${esc(i.sub||'')}</em></span></div>`).join(''):'<p>Not found in the list</p>')+(showAdd?`<div data-add="1" tabindex="0" role="button"><span><b>+ Add “${esc(inp.value.trim())}” as a new material</b> <em>choose its category and unit below</em></span></div>`:'');
+    box.innerHTML=(hits.length?`<p>${ws.length?'Tap to choose':'Recent'}</p>`+hits.map((i,n)=>`<div data-row="${n}" tabindex="0" role="button"><span>${esc(i.label)} <em>${esc(i.sub||'')}</em></span></div>`).join(''):'<p>Not found in the list</p>')+(showAdd?`<div data-add="1" tabindex="0" role="button"><span><b>+ Add “${esc(inp.value.trim())}” as ${addLabel?esc(addLabel[0]):'a new material'}</b> <em>${addLabel?esc(addLabel[1]):'choose its category and unit below'}</em></span></div>`:'');
   };
   const pick=n=>{const i=hits[n];if(!i)return;inp.value=i.label;box.innerHTML='';onPick&&onPick(i)};
   inp.addEventListener('input',upd);inp.addEventListener('focus',upd);
@@ -794,6 +834,7 @@ function directForm(d){
     }
     const c=readVat(v,true);
     const cat=await readCat(v);
+    await ensureVendor(v.supplier,{contact:v.supContact});
     const x={date:v.date,project:v.project,item:v.item,category:cat,qty:num(v.qty),unit:v.unit,supplier:v.supplier,supContact:v.supContact,...c,amount:c.total,ref:v.ref,lpo:v.lpo,recv:v.recv,note:v.note,dn};
     if(newMat&&!S.items.some(i=>i.name.trim().toLowerCase()===v.item.toLowerCase())){await db.collection('items').add({name:v.item,category:cat,unit:v.unit,min:0,qty:0,counted:true,loc:'',source:'site purchase',created:now()})}
     if(d)await db.doc('direct/'+d.id).update(x);
@@ -1007,8 +1048,9 @@ function invoiceForm(e,destHint){
     {k:'date',label:'Invoice date',type:'date',req:true,half:true,val:(e&&e.date)||today()},
     {k:'inv',label:'Invoice no.',req:true,half:true,val:e&&e.inv},
     {k:'supplier',label:'Vendor / supplier',req:true,half:true,val:e&&e.supplier,ph:'Start typing to search'},
-    {k:'supContact',label:'Vendor contact / phone',half:true,val:e&&e.supContact},
     {k:'trn',label:'Vendor TRN (VAT no.)',half:true,val:e&&e.trn},
+    {k:'contact',label:'Vendor contact person',half:true,val:e&&(e.contact||e.supContact)},
+    {k:'phone',label:'Vendor phone',type:'tel',half:true,val:e&&e.phone},
     {k:'lpo',label:'LPO no.',half:true,val:e&&e.lpo},
     {k:'dest',label:'Received into',type:'select',req:true,half:true,opts:destOpts,val:dest0,blank:'Choose warehouse or site'},
     {k:'pay',label:'Payment',type:'select',half:true,opts:PAY,val:e&&e.pay,blank:'Choose'},
@@ -1025,7 +1067,12 @@ function invoiceForm(e,destHint){
   dlg.classList.add('wide','inv');
   const frm=$('#ifrm'),L=$('#ilines'),sum=$('#isum');let paper=e&&has(e.paperTotal)?fmtN(e.paperTotal):'';
   frm.querySelector('[data-close]').onclick=close;
-  suggest(frm.querySelector('[name=supplier]'),supplierPool,i=>{const c=frm.querySelector('[name=supContact]');if(i.contact&&!c.value)c.value=i.contact;const last=S.expenses.find(x=>x.kind==='invoice'&&String(x.supplier||'').trim().toLowerCase()===i.label.toLowerCase()&&x.trn);const t=frm.querySelector('[name=trn]');if(last&&!t.value)t.value=last.trn});
+  const sIn=frm.querySelector('[name=supplier]'),G=k=>frm.querySelector('[name='+k+']');
+  sIn.closest('.fld').insertAdjacentHTML('beforeend','<div class="sub" id="venNote" style="margin-top:4px"></div>');
+  const venNote=()=>{const n=sIn.value.trim(),x=vendorBy(n);$('#venNote').innerHTML=!n?'':x?`<span class="tag ok">Saved vendor</span> ${x.trn?'TRN '+esc(x.trn):'<span class="tag warn">no TRN saved</span>'}`:'<span class="tag warn">New vendor</span> fill in TRN and contact person below; it is saved to your vendor list with this invoice.'};
+  const fillV=x=>{if(!x)return;G('trn').value=x.trn||'';G('contact').value=x.contact||'';G('phone').value=x.phone||'';venNote()};
+  suggest(sIn,supplierPool,i=>{fillV(i.vendor||vendorBy(i.label));venNote();G('inv').focus()},name=>{sIn.value=name;venNote();G('trn').focus()},['a new vendor','enter TRN and contact person below']);
+  sIn.addEventListener('input',venNote);venNote();
   if(!assets){const f=frm.querySelector('[name=files]');if(f){f.disabled=true;f.closest('.fld').querySelector('span').textContent='Attach invoice: not available for your access level'}}
   const calc=l=>{const q=num(l.qty),r=num(l.rate),net=r2(q*r),vat=r2(net*num(l.vatPct)/100);return {net,vat,total:r2(net+vat)}};
   const A=v=>num(v).toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -1071,6 +1118,9 @@ function invoiceForm(e,destHint){
       needDb();
       for(const f of head)if(f.req&&!v[f.k])throw 'Please fill in '+f.label.toLowerCase()+'.';
       if(v.date>today())throw 'The invoice date cannot be in the future.';
+      const vx=vendorBy(v.supplier);
+      if(!vx&&(!v.trn||!v.contact))throw 'New vendor: enter the vendor TRN and contact person. They are saved to the vendor list.';
+      if(v.trn&&!/^\d{15}$/.test(v.trn.replace(/\s/g,'')))throw 'A UAE TRN has 15 digits. Check the vendor TRN.';
       const u=used();if(!u.length)throw 'Add at least one item.';
       u.forEach((l,n)=>{const w=`Line ${lines.indexOf(l)+1}: `;if(!String(l.item).trim())throw w+'enter the item name.';if(!(num(l.qty)>0))throw w+'enter the quantity.';if(!String(l.unit).trim())throw w+'enter the unit.';if(l.rate===''||num(l.rate)<0)throw w+'enter the unit price.';const isNew=!S.items.some(x=>x.name.trim().toLowerCase()===String(l.item).trim().toLowerCase());if(isNew&&!l.category)throw w+'choose a category for the new item.'});
       const t=drawSum();
@@ -1085,7 +1135,8 @@ function invoiceForm(e,destHint){
         out.push({item:name,itemId:it?it.id:'',category:l.category||(it&&it.category)||'',qty:num(l.qty),unit:String(l.unit).trim(),rate,vatPct:pct,...c});
       }
       const tot=out.reduce((a,l)=>({net:r2(a.net+l.net),vat:r2(a.vat+l.vat),total:r2(a.total+l.total)}),{net:0,vat:0,total:0});
-      const rec={kind:'invoice',date:v.date,inv:v.inv,supplier:v.supplier,supContact:v.supContact,trn:v.trn,lpo:v.lpo,dest:v.dest,pay:v.pay,by:v.by,note:v.note,lines:out,...tot,paperTotal:has(paper)?num(paper):null,files,project:'',type:'Materials'};
+      await ensureVendor(v.supplier,{trn:v.trn.replace(/\s/g,''),contact:v.contact,phone:v.phone});
+      const rec={kind:'invoice',date:v.date,inv:v.inv,supplier:v.supplier,supContact:[v.contact,v.phone].filter(Boolean).join(' · '),contact:v.contact,phone:v.phone,trn:v.trn.replace(/\s/g,''),lpo:v.lpo,dest:v.dest,pay:v.pay,by:v.by,note:v.note,lines:out,...tot,paperTotal:has(paper)?num(paper):null,files,project:'',type:'Materials'};
       const ref=e?db.doc('expenses/'+e.id):db.collection('expenses').doc();
       if(e){await ref.update(rec);if(v.dest==='stock')for(const l of out)if(l.itemId)await setPrice(l.itemId,l.rate,l.vatPct)}
       else{
@@ -1133,6 +1184,7 @@ function expenseForm(e){
   ],async v=>{
     needDb();
     const c=readVat(v,true);
+    await ensureVendor(v.supplier);
     const x={date:v.date,supplier:v.supplier,inv:v.inv,...c,note:v.note};
     if(stock){if(num(e.qty)>0)x.rate=r2(c.net/num(e.qty)*10000)/10000}
     else{Object.assign(x,{project:v.project,type:v.type,desc:v.desc,pay:v.pay});x.files=await uploadFiles(frmRef,'files',e&&e.files)}
@@ -1141,7 +1193,7 @@ function expenseForm(e){
   },null,frm=>{frmRef=frm;vatHook(frm);suggest(frm.querySelector('[name=supplier]'),supplierPool,()=>frm.querySelector('[name=inv]').focus());
     if(!assets){const f=frm.querySelector('[name=files]');if(f){f.disabled=true;f.closest('.fld').querySelector('span').textContent='Attach receipt: not available for your access level'}}});
 }
-V.buy={frame:()=>`<div class="bar"><input type="search" id="q" placeholder="Search item, supplier, invoice" aria-label="Search purchases"><select id="buyProj" aria-label="Filter by project"></select><button class="btn pri" data-a="newBuy" type="button">Add purchase</button><button class="btn" data-a="exp" data-k="buy" type="button">Export</button></div><div class="chips" id="chips"></div><div id="list"></div>`,
+V.buy={frame:()=>`<div class="bar"><input type="search" id="q" placeholder="Search item, supplier, invoice" aria-label="Search purchases"><select id="buyProj" aria-label="Filter by project"></select><button class="btn pri" data-a="newBuy" type="button">Add purchase</button><button class="btn" data-a="vendors" type="button">Vendors</button><button class="btn" data-a="exp" data-k="buy" type="button">Export</button></div><div class="chips" id="chips"></div><div id="list"></div>`,
 list(){
   fillSel('#buyProj',[['','All projects'],['-','General / office and warehouse'],...projOpts(true)],st.buyProj);
   const ch=$('#chips');if(ch)ch.innerHTML=[['','All'],...Object.entries(SRC).map(([k,[l]])=>[k,l])].map(([k,l])=>`<button type="button" data-a="buySrc" data-k="${k}" aria-pressed="${st.buySrc===k}">${esc(l)}</button>`).join('');
@@ -1227,6 +1279,7 @@ $('#view').addEventListener('click',e=>{
     case 'buySrc':st.buySrc=k;draw();break;
     case 'newBuy':buyMenu();break;
     case 'buyEdit':{const x=find(b.dataset.c,id);if(b.dataset.c==='direct')directForm(x);else if(x.kind==='invoice')invoiceForm(x);else expenseForm(x);break}
+    case 'vendors':vendorList();break;
     case 'newInv':invoiceForm(null,b.dataset.k||'');break;
     case 'invView':invoiceView(find('expenses',id));break;
     case 'invEdit':invoiceForm(find('expenses',id));break;
@@ -1378,7 +1431,7 @@ list(){
 $('#view').addEventListener('change',async e=>{const s_=e.target.closest('select[data-uid]');if(!s_)return;const {error}=await sb.from('profiles').update({role:s_.value}).eq('id',s_.dataset.uid);if(error){toast('Not changed: '+error.message);loadUsers()}else{toast('Role updated');loadUsers()}});
 
 /* ---------- start ---------- */
-let COLS=['projects','items','returns','tools','direct','moves','toollog','emps','expenses','costs'];
+let COLS=['projects','items','returns','tools','direct','moves','toollog','emps','expenses','costs','vendors'];
 const MONEY_COLS=['direct','expenses','costs'];
 async function start(){
   if(started)return;
