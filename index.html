@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Warehouse inventory</title>
 <meta name="theme-color" content="#1b374d">
-<meta name="build" content="20261230093134">
+<meta name="build" content="20261230093333">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Warehouse">
@@ -270,6 +270,14 @@ function readVat(v,req){
 }
 // cost of any purchase record; old site buys only had "amount"
 const costOf=d=>has(d.total)?{net:num(d.net),vat:num(d.vat),total:num(d.total)}:{net:num(d.amount),vat:0,total:num(d.amount)};
+// average unit price a project was charged for an item (falls back to the item's current price)
+async function chargedRate(projectId,itemId,name){
+  const n=String(name||'').trim().toLowerCase();let q=0,v=0,pct=null;
+  try{const snap=await db.collection('moves').where('project','==',projectId).get();
+    for(const d of snap.docs){const m=d.data();if(!['out','ret-out'].includes(m.type))continue;if(!(itemId&&m.itemId===itemId)&&String(m.item||'').trim().toLowerCase()!==n)continue;if(!(num(m.rate)>0))continue;q+=num(m.qty);v+=num(m.qty)*num(m.rate);if(pct==null)pct=has(m.vatPct)?num(m.vatPct):VAT_PCT}}catch(e){}
+  if(q>0)return {rate:r2(v/q*10000)/10000,pct:pct??VAT_PCT};
+  return itemRate(itemId,name);
+}
 function itemRate(itemId,name){let it=itemId&&S.items.find(i=>i.id===itemId);if(!it){const n=String(name||'').trim().toLowerCase();it=S.items.find(i=>i.name.trim().toLowerCase()===n)}return it&&num(it.rate)>0?{rate:num(it.rate),pct:has(it.vatPct)?num(it.vatPct):VAT_PCT}:null}
 const sumCost=list=>list.reduce((a,d)=>{const c=costOf(d);a.net+=c.net;a.vat+=c.vat;a.total+=c.total;return a},{net:0,vat:0,total:0});
 const EXP_TYPES=['Materials','Tools and equipment','Equipment rental','Transport and delivery','Labour / manpower','Subcontractor','Food and accommodation','Fuel','Permits and fees','Office and admin','Other'];
@@ -476,6 +484,7 @@ function returnForm(r){
     const linked=S.items.find(i=>i.name.trim().toLowerCase()===v.name.toLowerCase());
     const d={name:v.name,photo,itemId:linked?linked.id:'',project:v.project,qty:num(v.qty),unit:v.unit,category:cat,cond:v.cond,loc:v.loc,keep:v.keep,note:v.note};
     if(num(v.qty)<=0)throw 'Enter a quantity above zero.';
+    if(!r||r.project!==d.project||!has(r.rate)){const cr=await chargedRate(d.project,d.itemId,d.name);if(cr){d.rate=cr.rate;d.vatPct=cr.pct}}
     if(r){d.status=d.qty>0?'available':'used';await db.doc('returns/'+r.id).update(d)}
     else{rememberBy(v.by);d.status='available';d.date=opDate();d.by=v.by;d.created=now();const ref=await db.collection('returns').add(d);await logMove({type:'ret-in',retId:ref.id,itemId:d.itemId,item:d.name,category:cat,qty:d.qty,unit:d.unit,project:d.project,by:v.by,note:d.cond})}
   },null,frm=>{
@@ -516,7 +525,7 @@ function returnIssue(r){
     if(q>cur)throw `Only ${fmtN(cur)} ${r.unit||''} left.`;
     const left=cur-q;
     await db.doc('returns/'+r.id).update({qty:left,status:left>0?'available':'used',lastMove:now()});
-    const rr=itemRate(r.itemId,r.name);
+    const rr=num(r.rate)>0?{rate:num(r.rate),pct:has(r.vatPct)?num(r.vatPct):VAT_PCT}:itemRate(r.itemId,r.name);
     await logMove({type:'ret-out',retId:r.id,itemId:r.itemId||'',item:r.name,...(rr?{rate:rr.rate,vatPct:rr.pct,value:r2(q*rr.rate)}:{}),qty:q,unit:r.unit,project:v.project,from:r.project,taker:v.taker,by:v.by,note:[v.purpose,v.note].filter(Boolean).join(' · ')});
   },'Take out');
 }
@@ -793,7 +802,8 @@ function projectForm(p){
 async function projectReport(p){
   info('Report · '+(p.code?p.code+' · ':'')+p.name,'<p class="sub">Loading full history…</p>');
   let mv=[];
-  try{needDb();const snap=await db.collection('moves').where('project','==',p.id).get();mv=snap.docs.map(d=>Object.assign({id:d.id},d.data()))}
+  let fromMv=[];
+  try{needDb();const snap=await db.collection('moves').where('project','==',p.id).get();mv=snap.docs.map(d=>Object.assign({id:d.id},d.data()));const s2=await db.collection('moves').where('from','==',p.id).get();fromMv=s2.docs.map(d=>Object.assign({id:d.id},d.data()))}
   catch(e){info('Report',`<p class="err">${esc(errMsg(e))}</p>`);return}
   const catOf=m=>{if(m.category)return m.category;const it=m.itemId&&S.items.find(i=>i.id===m.itemId);if(it)return it.category||'';const r=m.retId&&S.returns.find(x=>x.id===m.retId);return r?r.category||'':''};
   const agg={};
@@ -811,9 +821,9 @@ async function projectReport(p){
   const retLog=mv.filter(m=>m.type==='ret-in').sort((a,b)=>String(a.at).localeCompare(String(b.at)));
   const T=(head,body)=>`<div class="scroll"><table class="rep"><thead><tr>${head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`;
   const n=v=>v?esc(fmtN(v)):'–';
-  const pc=projectCost(p,mv),A=v=>num(v).toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2});
-  const costT=`<div class="scroll"><table class="rep"><thead><tr><th>Cost</th><th class="n">Excl. VAT</th><th class="n">VAT</th><th class="n">Incl. VAT</th></tr></thead><tbody>${pc.lines.map(l=>`<tr><td>${esc(l.label)}</td><td class="n">${esc(A(l.net))}</td><td class="n">${esc(A(l.vat))}</td><td class="n">${esc(A(l.total))}</td></tr>`).join('')}<tr class="tot"><td>Total project cost (AED)</td><td class="n">${esc(A(pc.tot.net))}</td><td class="n">${esc(A(pc.tot.vat))}</td><td class="n">${esc(A(pc.tot.total))}</td></tr></tbody></table></div>${pc.unpriced.length?`<p class="sub">No unit cost yet for: ${pc.unpriced.map(a=>esc(a.item)).join(', ')}. Their cost is counted once a price is entered on Stock in or under Edit item.</p>`:''}<p class="sub">Each issue from the warehouse is charged at the item's unit price on the day it was issued. Material returned to the warehouse is credited back at the price it was charged.</p>`;
-  const issT=pc.issues.length?T(['Date','Material','Qty','Unit','Unit price','Excl. VAT','VAT','Incl. VAT'],pc.issues.map(x=>`<tr><td>${esc(fmtD(String(x.m.at).slice(0,10)))}</td><td>${esc(x.m.item)}${x.ret?' <span class="tag ok">returned</span>':x.m.type==='ret-out'?' <span class="tag">from returns</span>':''}${x.current?' <span class="tag warn" title="Issued before prices were recorded; valued at today\'s price">today\'s price</span>':''}</td><td class="n">${esc(fmtN(x.qty))}</td><td>${esc(x.m.unit||'')}</td><td class="n">${x.priced?esc(A(x.rate)):'<span class="tag warn">no price</span>'}</td><td class="n">${esc(A(x.net))}</td><td class="n">${esc(A(x.vat))}</td><td class="n">${esc(A(x.net+x.vat))}</td></tr>`).join('')+`<tr class="tot"><td colspan="5">Material from warehouse</td><td class="n">${esc(A(pc.lines[0].net))}</td><td class="n">${esc(A(pc.lines[0].vat))}</td><td class="n">${esc(A(pc.lines[0].total))}</td></tr>`):'<p class="sub">Nothing issued from the warehouse yet.</p>';
+  const pc=projectCost(p,mv,fromMv),A=v=>num(v).toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const costT=`<div class="scroll"><table class="rep"><thead><tr><th>Cost</th><th class="n">Excl. VAT</th><th class="n">VAT</th><th class="n">Incl. VAT</th></tr></thead><tbody>${pc.lines.map(l=>`<tr><td>${esc(l.label)}</td><td class="n">${esc(A(l.net))}</td><td class="n">${esc(A(l.vat))}</td><td class="n">${esc(A(l.total))}</td></tr>`).join('')}<tr class="tot"><td>Total project cost (AED)</td><td class="n">${esc(A(pc.tot.net))}</td><td class="n">${esc(A(pc.tot.vat))}</td><td class="n">${esc(A(pc.tot.total))}</td></tr></tbody></table></div>${pc.unpriced.length?`<p class="sub">No unit cost yet for: ${pc.unpriced.map(a=>esc(a.item)).join(', ')}. Their cost is counted once a price is entered on Stock in or under Edit item.</p>`:''}<p class="sub">Each issue from the warehouse is charged at the item's unit price on the day it was issued. Material returned for reuse (Keep for: Any project) is credited back at the price this project paid, and charged to the next project that gets it. Material kept for snag work stays on this project's cost.</p>`;
+  const issT=pc.issues.length?T(['Date','Material','Qty','Unit','Unit price','Excl. VAT','VAT','Incl. VAT'],pc.issues.map(x=>`<tr><td>${esc(fmtD(String(x.m.at).slice(0,10)))}</td><td>${esc(x.m.item)}${x.label?` <span class="tag ${x.snag?'warn':'ok'}">${esc(x.label)}</span>`:x.m.type==='ret-out'?' <span class="tag">from returned stock</span>':''}${x.current?' <span class="tag warn" title="Issued before prices were recorded; valued at today\'s price">today\'s price</span>':''}</td><td class="n">${esc(fmtN(x.qty))}</td><td>${esc(x.m.unit||'')}</td><td class="n">${x.snag?'–':x.priced?esc(A(x.rate)):'<span class="tag warn">no price</span>'}</td><td class="n">${esc(A(x.net))}</td><td class="n">${esc(A(x.vat))}</td><td class="n">${esc(A(x.net+x.vat))}</td></tr>`).join('')+`<tr class="tot"><td colspan="5">Material from warehouse</td><td class="n">${esc(A(pc.lines[0].net))}</td><td class="n">${esc(A(pc.lines[0].vat))}</td><td class="n">${esc(A(pc.lines[0].total))}</td></tr>`):'<p class="sub">Nothing issued from the warehouse yet.</p>';
   const html=`<p class="sub">${[p.loc,p.client,p.pm?'In-charge: '+p.pm:'',p.eng?'Engineer: '+p.eng:'',p.engPhone].filter(Boolean).map(esc).join(' · ')}<br>Report date ${esc(fmtD(today()))}</p>
   <div class="dsec"><h4>Project cost</h4>${costT}
   <h4>Material issued from warehouse, value per issue</h4>${issT}
@@ -827,7 +837,7 @@ async function projectReport(p){
   dlg.classList.add('wide');
   dlg.querySelector('[data-close]').onclick=close;
   $('#repCsv').onclick=()=>{
-    const out=[['Project',(p.code?p.code+' · ':'')+p.name],['Engineer',p.eng||''],['In-charge',p.pm||''],['Report date',today()],[],['PROJECT COST (AED)'],['Cost','Excl. VAT','VAT','Incl. VAT'],...pc.lines.map(l=>[l.label,l.net.toFixed(2),l.vat.toFixed(2),l.total.toFixed(2)]),['Total project cost',pc.tot.net.toFixed(2),pc.tot.vat.toFixed(2),pc.tot.total.toFixed(2)],[],['WAREHOUSE ISSUES (VALUE PER ISSUE)'],['Date','Material','Qty','Unit','Unit price','Excl. VAT','VAT','Incl. VAT'],...pc.issues.map(x=>[String(x.m.at).slice(0,10),x.m.item+(x.ret?' (returned)':''),fmtN(x.qty),x.m.unit,x.priced?x.rate.toFixed(2):'no price',x.net.toFixed(2),x.vat.toFixed(2),(x.net+x.vat).toFixed(2)]),[],['MATERIAL USED'],['Item','Category','Issued from stock','Issued from returns','Returned to warehouse','Net used','Unit'],...rows.map(a=>[a.item,a.category,fmtN(a.out),fmtN(a.fromRet),fmtN(a.ret),fmtN(a.net),a.unit]),[],['RETURNS FROM SITE'],['Date','Material','Category','Qty','Unit','Condition','By'],...retLog.map(m=>[m.at.slice(0,10),m.item,catOf(m),fmtN(m.qty),m.unit,m.note,m.by]),[],['DIRECT TO SITE'],['Date','Material','Qty','Unit','Supplier','Ref','Excl. VAT','VAT','Incl. VAT'],...dir.map(d=>{const c=costOf(d);return [d.date,d.item,fmtN(d.qty),d.unit,d.supplier,d.ref,c.net.toFixed(2),c.vat.toFixed(2),c.total.toFixed(2)]}),[],['OTHER PURCHASES AND EXPENSES'],['Date','Type','Description','Supplier','Invoice','Excl. VAT','VAT','Incl. VAT'],...pc.ex.map(e=>{const c=costOf(e);return [e.date,e.type,e.desc,e.supplier,e.inv,c.net.toFixed(2),c.vat.toFixed(2),c.total.toFixed(2)]})];
+    const out=[['Project',(p.code?p.code+' · ':'')+p.name],['Engineer',p.eng||''],['In-charge',p.pm||''],['Report date',today()],[],['PROJECT COST (AED)'],['Cost','Excl. VAT','VAT','Incl. VAT'],...pc.lines.map(l=>[l.label,l.net.toFixed(2),l.vat.toFixed(2),l.total.toFixed(2)]),['Total project cost',pc.tot.net.toFixed(2),pc.tot.vat.toFixed(2),pc.tot.total.toFixed(2)],[],['WAREHOUSE ISSUES (VALUE PER ISSUE)'],['Date','Material','Qty','Unit','Unit price','Excl. VAT','VAT','Incl. VAT'],...pc.issues.map(x=>[String(x.m.at).slice(0,10),x.m.item+(x.label?' ('+x.label+')':''),fmtN(x.qty),x.m.unit,x.snag?'':x.priced?x.rate.toFixed(2):'no price',x.net.toFixed(2),x.vat.toFixed(2),(x.net+x.vat).toFixed(2)]),[],['MATERIAL USED'],['Item','Category','Issued from stock','Issued from returns','Returned to warehouse','Net used','Unit'],...rows.map(a=>[a.item,a.category,fmtN(a.out),fmtN(a.fromRet),fmtN(a.ret),fmtN(a.net),a.unit]),[],['RETURNS FROM SITE'],['Date','Material','Category','Qty','Unit','Condition','By'],...retLog.map(m=>[m.at.slice(0,10),m.item,catOf(m),fmtN(m.qty),m.unit,m.note,m.by]),[],['DIRECT TO SITE'],['Date','Material','Qty','Unit','Supplier','Ref','Excl. VAT','VAT','Incl. VAT'],...dir.map(d=>{const c=costOf(d);return [d.date,d.item,fmtN(d.qty),d.unit,d.supplier,d.ref,c.net.toFixed(2),c.vat.toFixed(2),c.total.toFixed(2)]}),[],['OTHER PURCHASES AND EXPENSES'],['Date','Type','Description','Supplier','Invoice','Excl. VAT','VAT','Incl. VAT'],...pc.ex.map(e=>{const c=costOf(e);return [e.date,e.type,e.desc,e.supplier,e.inv,c.net.toFixed(2),c.vat.toFixed(2),c.total.toFixed(2)]})];
     csv('project-report-'+String(p.code||p.name).replace(/[^A-Za-z0-9-]+/g,'-'),out[0],out.slice(1));
   };
 }
@@ -1001,17 +1011,26 @@ list(){
 
 /* ---------- project cost ---------- */
 // each issue to a site carries its own value: qty x unit price at the time of issue
-function projectCost(p,mv){
+function projectCost(p,mv,fromMv){
   const issues=[],acc={};let unpricedSet=new Set(),credit={net:0,vat:0};
+  const lotOf=m=>m.retId&&S.returns.find(r=>r.id===m.retId);
+  const lotRate=l=>l&&num(l.rate)>0?{rate:num(l.rate),pct:has(l.vatPct)?num(l.vatPct):VAT_PCT}:null;
+  // snag lots kept from this project but later given to another project leave this project's cost
+  mv=[...mv,...(fromMv||[]).filter(m=>m.type==='ret-out'&&m.project&&m.project!==p.id&&(lotOf(m)||{}).keep==='snag').map(m=>Object.assign({},m,{type:'snag-away'}))];
   const key=m=>(m.itemId||String(m.item).trim().toLowerCase())+'|'+(m.unit||'');
   for(const m of [...mv].sort((a,b)=>String(a.at).localeCompare(String(b.at)))){
-    if(!['out','ret-out','ret-in'].includes(m.type))continue;
+    if(!['out','ret-out','ret-in','snag-away'].includes(m.type))continue;
     const k=key(m),a=acc[k]=acc[k]||{qty:0,net:0,vat:0};
-    if(m.type==='ret-in'){
+    const lot=lotOf(m);
+    if(m.type==='ret-in'&&lot&&lot.keep==='snag'){issues.push({m,snag:true,qty:num(m.qty),rate:null,net:0,vat:0,priced:true,label:'kept for snag work, stays on this project'});continue}
+    if(m.type==='ret-out'&&m.from===p.id&&lot&&lot.keep==='snag'){issues.push({m,snag:true,qty:num(m.qty),rate:null,net:0,vat:0,priced:true,label:'snag work from its own returns, already charged'});continue}
+    if(m.type==='ret-in'||m.type==='snag-away'){
       // credit returned material at the average price this project was charged for it
-      const q=Math.min(num(m.qty),a.qty);if(q<=0||!a.qty)continue;
-      const cn=r2(a.net/a.qty*q),cv=r2(a.vat/a.qty*q);a.qty-=q;a.net-=cn;a.vat-=cv;credit.net+=cn;credit.vat+=cv;
-      issues.push({m,ret:true,qty:-q,rate:q?cn/q:0,net:-cn,vat:-cv,priced:true});continue;
+      const q=num(m.qty);if(q<=0)continue;
+      const lr=lotRate(lot);let cn,cv;
+      if(lr){cn=r2(q*lr.rate);cv=r2(cn*lr.pct/100)}else if(a.qty>0){const qq=Math.min(q,a.qty);cn=r2(a.net/a.qty*qq);cv=r2(a.vat/a.qty*qq)}else continue;
+      a.qty-=q;a.net-=cn;a.vat-=cv;credit.net+=cn;credit.vat+=cv;
+      issues.push({m,ret:true,qty:-q,rate:cn/q,net:-cn,vat:-cv,priced:true,label:m.type==='snag-away'?'snag stock given to '+pName(m.project):'returned for reuse, back to warehouse'});continue;
     }
     const snap=has(m.rate)&&num(m.rate)>0;const r=snap?{rate:num(m.rate),pct:has(m.vatPct)?num(m.vatPct):VAT_PCT}:itemRate(m.itemId,m.item);
     const q=num(m.qty),net=r?r2(q*r.rate):0,vat=r?r2(net*r.pct/100):0;
@@ -1020,7 +1039,7 @@ function projectCost(p,mv){
     issues.push({m,qty:q,rate:r?r.rate:null,net,vat,priced:!!r,current:!snap&&!!r});
   }
   const mNet=r2(issues.reduce((s_,x)=>s_+x.net,0)),mVat=r2(issues.reduce((s_,x)=>s_+x.vat,0));
-  const nIss=issues.filter(x=>!x.ret).length;
+  const nIss=issues.filter(x=>!x.ret&&!x.snag).length;
   const unpriced=[...unpricedSet].map(item=>({item}));
   const dir=S.direct.filter(d=>d.project===p.id),dc=sumCost(dir);
   const ex=S.expenses.filter(e=>e.kind!=='stock'&&e.project===p.id);
