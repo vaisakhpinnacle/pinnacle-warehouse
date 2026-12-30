@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Warehouse inventory</title>
 <meta name="theme-color" content="#1b374d">
-<meta name="build" content="20261230090607">
+<meta name="build" content="20261230093134">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Warehouse">
@@ -270,6 +270,7 @@ function readVat(v,req){
 }
 // cost of any purchase record; old site buys only had "amount"
 const costOf=d=>has(d.total)?{net:num(d.net),vat:num(d.vat),total:num(d.total)}:{net:num(d.amount),vat:0,total:num(d.amount)};
+function itemRate(itemId,name){let it=itemId&&S.items.find(i=>i.id===itemId);if(!it){const n=String(name||'').trim().toLowerCase();it=S.items.find(i=>i.name.trim().toLowerCase()===n)}return it&&num(it.rate)>0?{rate:num(it.rate),pct:has(it.vatPct)?num(it.vatPct):VAT_PCT}:null}
 const sumCost=list=>list.reduce((a,d)=>{const c=costOf(d);a.net+=c.net;a.vat+=c.vat;a.total+=c.total;return a},{net:0,vat:0,total:0});
 const EXP_TYPES=['Materials','Tools and equipment','Equipment rental','Transport and delivery','Labour / manpower','Subcontractor','Food and accommodation','Fuel','Permits and fees','Office and admin','Other'];
 const PAY=['Cash','Petty cash','Card','Bank transfer','Cheque','Credit (on account)'];
@@ -387,7 +388,7 @@ function stockMove(it,type){
     {k:'note',label:'Note'}
   ];
   const title=type==='in'?'Stock in':type==='out'?'Issue to site':'Stock count';
-  const sub=type==='count'?(it.counted?`<b>${esc(it.name)}</b> · the app expects <b>${esc(fmtN(cur))} ${esc(it.unit||'')}</b>. Count what is physically on the shelf. Any shortage or excess is recorded with a reason.<br><span id="diff"></span>`:`<b>${esc(it.name)}</b> · first count. Enter what is on the shelf now; this becomes the opening stock.`):`<b>${esc(it.name)}</b> · now ${esc(fmtN(cur))} ${esc(it.unit||'')}`;
+  const sub=type==='count'?(it.counted?`<b>${esc(it.name)}</b> · the app expects <b>${esc(fmtN(cur))} ${esc(it.unit||'')}</b>. Count what is physically on the shelf. Any shortage or excess is recorded with a reason.<br><span id="diff"></span>`:`<b>${esc(it.name)}</b> · first count. Enter what is on the shelf now; this becomes the opening stock.`):`<b>${esc(it.name)}</b> · now ${esc(fmtN(cur))} ${esc(it.unit||'')}`+(type==='out'?(num(it.rate)>0?` · charged to the project at <b>${esc(aed(it.rate))}</b> per ${esc(it.unit||'unit')} excl. VAT`:' · <span class="tag warn">no unit price yet</span> add it under Edit item so this issue is costed'):'');
   form(title,sub,f,async v=>{
     needDb();rememberBy(v.by);
     const q=num(v.qty);if(type!=='count'&&q<=0)throw 'Enter a quantity above zero.';
@@ -403,6 +404,7 @@ function stockMove(it,type){
         if(diff&&v.reason==='Other'&&!v.note)throw 'Add a note explaining the difference.';}
     }
     const upd={qty:nq,counted:true,lastMove:now()};
+    if(type==='out'){const r=itemRate(it.id,it.name);if(r){m.rate=r.rate;m.vatPct=r.pct;m.value=r2(q*r.rate)}}
     if(type==='in'){
       const c=readVat(v);
       m.supplier=v.supplier;m.inv=v.inv;
@@ -514,7 +516,8 @@ function returnIssue(r){
     if(q>cur)throw `Only ${fmtN(cur)} ${r.unit||''} left.`;
     const left=cur-q;
     await db.doc('returns/'+r.id).update({qty:left,status:left>0?'available':'used',lastMove:now()});
-    await logMove({type:'ret-out',retId:r.id,item:r.name,qty:q,unit:r.unit,project:v.project,from:r.project,taker:v.taker,by:v.by,note:[v.purpose,v.note].filter(Boolean).join(' · ')});
+    const rr=itemRate(r.itemId,r.name);
+    await logMove({type:'ret-out',retId:r.id,itemId:r.itemId||'',item:r.name,...(rr?{rate:rr.rate,vatPct:rr.pct,value:r2(q*rr.rate)}:{}),qty:q,unit:r.unit,project:v.project,from:r.project,taker:v.taker,by:v.by,note:[v.purpose,v.note].filter(Boolean).join(' · ')});
   },'Take out');
 }
 function returnHistory(r){
@@ -809,9 +812,11 @@ async function projectReport(p){
   const T=(head,body)=>`<div class="scroll"><table class="rep"><thead><tr>${head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`;
   const n=v=>v?esc(fmtN(v)):'–';
   const pc=projectCost(p,mv),A=v=>num(v).toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2});
-  const costT=`<div class="scroll"><table class="rep"><thead><tr><th>Cost</th><th class="n">Excl. VAT</th><th class="n">VAT</th><th class="n">Incl. VAT</th></tr></thead><tbody>${pc.lines.map(l=>`<tr><td>${esc(l.label)}</td><td class="n">${esc(A(l.net))}</td><td class="n">${esc(A(l.vat))}</td><td class="n">${esc(A(l.total))}</td></tr>`).join('')}<tr class="tot"><td>Total project cost (AED)</td><td class="n">${esc(A(pc.tot.net))}</td><td class="n">${esc(A(pc.tot.vat))}</td><td class="n">${esc(A(pc.tot.total))}</td></tr></tbody></table></div>${pc.unpriced.length?`<p class="sub">No unit cost yet for: ${pc.unpriced.map(a=>esc(a.item)).join(', ')}. Their cost is counted once a price is entered on Stock in or under Edit item.</p>`:''}<p class="sub">Warehouse material is valued at its latest purchase price × net quantity used.</p>`;
+  const costT=`<div class="scroll"><table class="rep"><thead><tr><th>Cost</th><th class="n">Excl. VAT</th><th class="n">VAT</th><th class="n">Incl. VAT</th></tr></thead><tbody>${pc.lines.map(l=>`<tr><td>${esc(l.label)}</td><td class="n">${esc(A(l.net))}</td><td class="n">${esc(A(l.vat))}</td><td class="n">${esc(A(l.total))}</td></tr>`).join('')}<tr class="tot"><td>Total project cost (AED)</td><td class="n">${esc(A(pc.tot.net))}</td><td class="n">${esc(A(pc.tot.vat))}</td><td class="n">${esc(A(pc.tot.total))}</td></tr></tbody></table></div>${pc.unpriced.length?`<p class="sub">No unit cost yet for: ${pc.unpriced.map(a=>esc(a.item)).join(', ')}. Their cost is counted once a price is entered on Stock in or under Edit item.</p>`:''}<p class="sub">Each issue from the warehouse is charged at the item's unit price on the day it was issued. Material returned to the warehouse is credited back at the price it was charged.</p>`;
+  const issT=pc.issues.length?T(['Date','Material','Qty','Unit','Unit price','Excl. VAT','VAT','Incl. VAT'],pc.issues.map(x=>`<tr><td>${esc(fmtD(String(x.m.at).slice(0,10)))}</td><td>${esc(x.m.item)}${x.ret?' <span class="tag ok">returned</span>':x.m.type==='ret-out'?' <span class="tag">from returns</span>':''}${x.current?' <span class="tag warn" title="Issued before prices were recorded; valued at today\'s price">today\'s price</span>':''}</td><td class="n">${esc(fmtN(x.qty))}</td><td>${esc(x.m.unit||'')}</td><td class="n">${x.priced?esc(A(x.rate)):'<span class="tag warn">no price</span>'}</td><td class="n">${esc(A(x.net))}</td><td class="n">${esc(A(x.vat))}</td><td class="n">${esc(A(x.net+x.vat))}</td></tr>`).join('')+`<tr class="tot"><td colspan="5">Material from warehouse</td><td class="n">${esc(A(pc.lines[0].net))}</td><td class="n">${esc(A(pc.lines[0].vat))}</td><td class="n">${esc(A(pc.lines[0].total))}</td></tr>`):'<p class="sub">Nothing issued from the warehouse yet.</p>';
   const html=`<p class="sub">${[p.loc,p.client,p.pm?'In-charge: '+p.pm:'',p.eng?'Engineer: '+p.eng:'',p.engPhone].filter(Boolean).map(esc).join(' · ')}<br>Report date ${esc(fmtD(today()))}</p>
   <div class="dsec"><h4>Project cost</h4>${costT}
+  <h4>Material issued from warehouse, value per issue</h4>${issT}
   <h4>Material used (issued minus returned)</h4>${rows.length?T(['Item','Category','Issued from stock','Issued from returns','Returned to warehouse','Net used','Unit'],rows.map(a=>`<tr><td>${esc(a.item)}</td><td>${esc(a.category)}</td><td>${n(a.out)}</td><td>${n(a.fromRet)}</td><td>${n(a.ret)}</td><td><b>${esc(fmtN(a.net))}</b></td><td>${esc(a.unit)}</td></tr>`).join('')):'<p class="sub">Nothing issued to this project yet.</p>'}
   <h4>Returns from this site (${retLog.length})</h4>${retLog.length?T(['Date','Material','Category','Qty','Unit','Condition','By'],retLog.map(m=>`<tr><td>${esc(fmtD(m.at.slice(0,10)))}</td><td>${esc(m.item)}</td><td>${esc(catOf(m))}</td><td>${n(m.qty)}</td><td>${esc(m.unit||'')}</td><td>${esc(m.note||'')}</td><td>${esc(m.by||'')}</td></tr>`).join('')):'<p class="sub">No returns.</p>'}
   <h4>Returned material still in warehouse (${inStore.length})</h4>${inStore.length?T(['Material','Qty','Unit','Condition','Location'],inStore.map(r=>`<tr><td>${esc(r.name)}</td><td>${n(r.qty)}</td><td>${esc(r.unit||'')}</td><td>${esc(r.cond||'')}</td><td>${esc(r.loc||'')}</td></tr>`).join('')):'<p class="sub">None.</p>'}
@@ -822,7 +827,7 @@ async function projectReport(p){
   dlg.classList.add('wide');
   dlg.querySelector('[data-close]').onclick=close;
   $('#repCsv').onclick=()=>{
-    const out=[['Project',(p.code?p.code+' · ':'')+p.name],['Engineer',p.eng||''],['In-charge',p.pm||''],['Report date',today()],[],['PROJECT COST (AED)'],['Cost','Excl. VAT','VAT','Incl. VAT'],...pc.lines.map(l=>[l.label,l.net.toFixed(2),l.vat.toFixed(2),l.total.toFixed(2)]),['Total project cost',pc.tot.net.toFixed(2),pc.tot.vat.toFixed(2),pc.tot.total.toFixed(2)],[],['MATERIAL USED'],['Item','Category','Issued from stock','Issued from returns','Returned to warehouse','Net used','Unit'],...rows.map(a=>[a.item,a.category,fmtN(a.out),fmtN(a.fromRet),fmtN(a.ret),fmtN(a.net),a.unit]),[],['RETURNS FROM SITE'],['Date','Material','Category','Qty','Unit','Condition','By'],...retLog.map(m=>[m.at.slice(0,10),m.item,catOf(m),fmtN(m.qty),m.unit,m.note,m.by]),[],['DIRECT TO SITE'],['Date','Material','Qty','Unit','Supplier','Ref','Excl. VAT','VAT','Incl. VAT'],...dir.map(d=>{const c=costOf(d);return [d.date,d.item,fmtN(d.qty),d.unit,d.supplier,d.ref,c.net.toFixed(2),c.vat.toFixed(2),c.total.toFixed(2)]}),[],['OTHER PURCHASES AND EXPENSES'],['Date','Type','Description','Supplier','Invoice','Excl. VAT','VAT','Incl. VAT'],...pc.ex.map(e=>{const c=costOf(e);return [e.date,e.type,e.desc,e.supplier,e.inv,c.net.toFixed(2),c.vat.toFixed(2),c.total.toFixed(2)]})];
+    const out=[['Project',(p.code?p.code+' · ':'')+p.name],['Engineer',p.eng||''],['In-charge',p.pm||''],['Report date',today()],[],['PROJECT COST (AED)'],['Cost','Excl. VAT','VAT','Incl. VAT'],...pc.lines.map(l=>[l.label,l.net.toFixed(2),l.vat.toFixed(2),l.total.toFixed(2)]),['Total project cost',pc.tot.net.toFixed(2),pc.tot.vat.toFixed(2),pc.tot.total.toFixed(2)],[],['WAREHOUSE ISSUES (VALUE PER ISSUE)'],['Date','Material','Qty','Unit','Unit price','Excl. VAT','VAT','Incl. VAT'],...pc.issues.map(x=>[String(x.m.at).slice(0,10),x.m.item+(x.ret?' (returned)':''),fmtN(x.qty),x.m.unit,x.priced?x.rate.toFixed(2):'no price',x.net.toFixed(2),x.vat.toFixed(2),(x.net+x.vat).toFixed(2)]),[],['MATERIAL USED'],['Item','Category','Issued from stock','Issued from returns','Returned to warehouse','Net used','Unit'],...rows.map(a=>[a.item,a.category,fmtN(a.out),fmtN(a.fromRet),fmtN(a.ret),fmtN(a.net),a.unit]),[],['RETURNS FROM SITE'],['Date','Material','Category','Qty','Unit','Condition','By'],...retLog.map(m=>[m.at.slice(0,10),m.item,catOf(m),fmtN(m.qty),m.unit,m.note,m.by]),[],['DIRECT TO SITE'],['Date','Material','Qty','Unit','Supplier','Ref','Excl. VAT','VAT','Incl. VAT'],...dir.map(d=>{const c=costOf(d);return [d.date,d.item,fmtN(d.qty),d.unit,d.supplier,d.ref,c.net.toFixed(2),c.vat.toFixed(2),c.total.toFixed(2)]}),[],['OTHER PURCHASES AND EXPENSES'],['Date','Type','Description','Supplier','Invoice','Excl. VAT','VAT','Incl. VAT'],...pc.ex.map(e=>{const c=costOf(e);return [e.date,e.type,e.desc,e.supplier,e.inv,c.net.toFixed(2),c.vat.toFixed(2),c.total.toFixed(2)]})];
     csv('project-report-'+String(p.code||p.name).replace(/[^A-Za-z0-9-]+/g,'-'),out[0],out.slice(1));
   };
 }
@@ -995,24 +1000,34 @@ list(){
 }};
 
 /* ---------- project cost ---------- */
+// each issue to a site carries its own value: qty x unit price at the time of issue
 function projectCost(p,mv){
-  const rateOf=m=>{let it=m.itemId&&S.items.find(i=>i.id===m.itemId);if(!it){const n=String(m.item||'').trim().toLowerCase();it=S.items.find(i=>i.name.trim().toLowerCase()===n)}return it&&num(it.rate)>0?{rate:num(it.rate),pct:has(it.vatPct)?num(it.vatPct):VAT_PCT}:null};
-  const agg={};
-  for(const m of mv){
+  const issues=[],acc={};let unpricedSet=new Set(),credit={net:0,vat:0};
+  const key=m=>(m.itemId||String(m.item).trim().toLowerCase())+'|'+(m.unit||'');
+  for(const m of [...mv].sort((a,b)=>String(a.at).localeCompare(String(b.at)))){
     if(!['out','ret-out','ret-in'].includes(m.type))continue;
-    const k=(m.itemId||String(m.item).trim().toLowerCase())+'|'+(m.unit||'');
-    const a=agg[k]=agg[k]||{item:m.item,unit:m.unit||'',net:0,r:rateOf(m)};
-    a.net+=m.type==='ret-in'?-num(m.qty):num(m.qty);
+    const k=key(m),a=acc[k]=acc[k]||{qty:0,net:0,vat:0};
+    if(m.type==='ret-in'){
+      // credit returned material at the average price this project was charged for it
+      const q=Math.min(num(m.qty),a.qty);if(q<=0||!a.qty)continue;
+      const cn=r2(a.net/a.qty*q),cv=r2(a.vat/a.qty*q);a.qty-=q;a.net-=cn;a.vat-=cv;credit.net+=cn;credit.vat+=cv;
+      issues.push({m,ret:true,qty:-q,rate:q?cn/q:0,net:-cn,vat:-cv,priced:true});continue;
+    }
+    const snap=has(m.rate)&&num(m.rate)>0;const r=snap?{rate:num(m.rate),pct:has(m.vatPct)?num(m.vatPct):VAT_PCT}:itemRate(m.itemId,m.item);
+    const q=num(m.qty),net=r?r2(q*r.rate):0,vat=r?r2(net*r.pct/100):0;
+    if(!r)unpricedSet.add(m.item);
+    a.qty+=q;a.net+=net;a.vat+=vat;
+    issues.push({m,qty:q,rate:r?r.rate:null,net,vat,priced:!!r,current:!snap&&!!r});
   }
-  const mat=Object.values(agg).filter(a=>a.net>0);
-  const priced=mat.filter(a=>a.r),unpriced=mat.filter(a=>!a.r);
-  const mNet=r2(priced.reduce((s,a)=>s+a.net*a.r.rate,0)),mVat=r2(priced.reduce((s,a)=>s+a.net*a.r.rate*a.r.pct/100,0));
+  const mNet=r2(issues.reduce((s_,x)=>s_+x.net,0)),mVat=r2(issues.reduce((s_,x)=>s_+x.vat,0));
+  const nIss=issues.filter(x=>!x.ret).length;
+  const unpriced=[...unpricedSet].map(item=>({item}));
   const dir=S.direct.filter(d=>d.project===p.id),dc=sumCost(dir);
   const ex=S.expenses.filter(e=>e.kind!=='stock'&&e.project===p.id);
   const byType={};for(const e of ex){const t=e.type||'Other';(byType[t]=byType[t]||[]).push(e)}
-  const lines=[{label:'Material from warehouse'+(mat.length?` (${mat.length} item${mat.length===1?'':'s'}${unpriced.length?', '+unpriced.length+' without a price':''})`:''),net:mNet,vat:mVat,total:r2(mNet+mVat)},{label:`Material delivered to site (${dir.length})`,...dc},...Object.entries(byType).map(([t,l])=>({label:`${t} (${l.length})`,...sumCost(l)}))];
+  const lines=[{label:`Material issued from warehouse (${nIss} issue${nIss===1?'':'s'}${credit.net?', less returns':''}${unpriced.length?', '+unpriced.length+' item'+(unpriced.length===1?'':'s')+' without a price':''})`,net:mNet,vat:mVat,total:r2(mNet+mVat)},{label:`Purchases delivered direct to site (${dir.length})`,...dc},...Object.entries(byType).map(([t,l])=>({label:`${t} (${l.length})`,...sumCost(l)}))];
   const tot=lines.reduce((a,l)=>({net:a.net+l.net,vat:a.vat+l.vat,total:a.total+l.total}),{net:0,vat:0,total:0});
-  return {lines,tot,unpriced,ex,priced};
+  return {lines,tot,unpriced,ex,issues};
 }
 
 function route(){
